@@ -79,7 +79,7 @@ class NullMetadataParser(MetadataParser):
 
     It can be used with:
 
-    >>> from Pathlib import path
+    >>> from pathlib import Path
     >>> file_path = Path("path/to/file")
     >>> metadata = NullMetadataParser.parse(file_path)
     >>> metadata.get_duration()
@@ -115,10 +115,10 @@ class MediainfoMetadataParser(MetadataParser):
 
     It can be used with:
 
-    >>> from Pathlib import path
+    >>> from pathlib import Path
     >>> file_path = Path("path/to/file")
-    >>> metadata = MediainfoMetadataParser.parse(file_path)
-    >>> metadata.get_duration()
+    >>> metadata = MediainfoMetadataParser.parse(file_path)  # doctest: +SKIP
+    >>> metadata.get_duration()  # doctest: +SKIP
     datetime.timedelta(seconds=42)
     """
 
@@ -191,10 +191,10 @@ class FFProbeMetadataParser(MetadataParser):
 
     It can be used with:
 
-    >>> from Pathlib import path
+    >>> from pathlib import Path
     >>> file_path = Path("path/to/file")
-    >>> metadata = FFProbeMetadataParser.parse(file_path)
-    >>> metadata.get_duration()
+    >>> metadata = FFProbeMetadataParser.parse(file_path)  # doctest: +SKIP
+    >>> metadata.get_duration()  # doctest: +SKIP
     datetime.timedelta(seconds=42)
     """
 

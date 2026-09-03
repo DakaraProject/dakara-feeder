@@ -70,10 +70,10 @@ class TXTSubtitleParser(SubtitleParser):
 
     Example:
 
-    >>> from Pathlib import path
+    >>> from pathlib import Path
     >>> file_path = Path("path/to/file")
-    >>> subtitle = TXTSubtitleParser.parse(file_path)
-    >>> subtitle.get_lyrics()
+    >>> subtitle = TXTSubtitleParser.parse(file_path)  # doctest: +SKIP
+    >>> subtitle.get_lyrics()  # doctest: +SKIP
     "Mary had a little lamb…"
     """
 
@@ -102,10 +102,10 @@ class Pysubs2SubtitleParser(SubtitleParser):
 
     It can be used with:
 
-    >>> from Pathlib import path
+    >>> from pathlib import Path
     >>> file_path = Path("path/to/file")
-    >>> subtitle = Pysubs2SubtitleParser.parse(file_path)
-    >>> subtitle.get_lyrics()
+    >>> subtitle = Pysubs2SubtitleParser.parse(file_path)  # doctest: +SKIP
+    >>> subtitle.get_lyrics()  # doctest: +SKIP
     "Mary had a little lamb…"
     """
 

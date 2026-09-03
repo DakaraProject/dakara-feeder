@@ -92,12 +92,14 @@ def split_path_object(string: str) -> tuple[Path | None, str | None]:
     The string is in the form `path::object`, each part is optional. The
     function splits the path from the object:
 
-    >>> split_path_object("path/to/file.py::my.object")
-    ... Path("path/to/file.py"), "my.object"
-    >>> split_path_object("path/to/file.py")
-    ... Path("path/to/file.py"), None
+    >>> split_path_object("path/to/file.py::my.object")  # doctest: +ELLIPSIS
+    (...Path('path/to/file.py'), 'my.object')
+    >>> split_path_object("path/to/file.py")  # doctest: +ELLIPSIS
+    (...Path('path/to/file.py'), None)
     >>> split_path_object("my.object")
-    ... None, "my.object"
+    (None, 'my.object')
+
+    Note that the type of path depends on the platform.
 
     Args:
         string: Path and object separated by `::`.

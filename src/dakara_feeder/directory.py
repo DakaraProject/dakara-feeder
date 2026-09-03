@@ -51,8 +51,10 @@ def get_path_without_extension(path: Path) -> Path:
 
     Example:
 
-    >>> get_path_without_extension(Path("directory/file0.mkv"))
-    ... Path('directory/file0')
+    >>> str(get_path_without_extension(Path("directory/file0.mkv")))
+    'directory/file0'
+
+    Note that the type of path depends on the platform.
     """
     return path.parent / path.stem
 
