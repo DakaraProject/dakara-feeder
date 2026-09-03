@@ -18,7 +18,7 @@ class HTTPClientDakara(HTTPClient):
         """Retreive the songs of the library containing their path.
 
         Returns:
-            list of dict: List of path on the songs.
+            List of path on the songs.
         """
         endpoint = "library/songs/retrieve/"
         songs = self.get(endpoint)
@@ -34,7 +34,7 @@ class HTTPClientDakara(HTTPClient):
         """Create one or several songs on the server.
 
         Args:
-            song (dict or list of dict): New song(s) representation.
+            song: New song(s) representation.
         """
         endpoint = "library/songs/"
         self.post(endpoint, json=song)
@@ -43,8 +43,8 @@ class HTTPClientDakara(HTTPClient):
         """Update one song on the server.
 
         Args:
-            song_id (int): ID of the song to update.
-            song (dict): Song representation.
+            song_id: ID of the song to update.
+            song: Song representation.
         """
         endpoint = "library/songs/{}/".format(song_id)
         self.put(endpoint, json=song)
@@ -53,7 +53,7 @@ class HTTPClientDakara(HTTPClient):
         """Delete one song on the server.
 
         Args:
-            song_id (int): ID of the song to delete.
+            song_id: ID of the song to delete.
         """
         endpoint = "library/songs/{}/".format(song_id)
         self.delete(endpoint)
@@ -62,7 +62,7 @@ class HTTPClientDakara(HTTPClient):
         """Prune artists without songs.
 
         Returns:
-            int: Number of deleted artists.
+            Number of deleted artists.
         """
         endpoint = "library/artists/prune/"
         result = self.delete(endpoint)
@@ -74,7 +74,7 @@ class HTTPClientDakara(HTTPClient):
         """Retreive the works of the library with minimal data.
 
         Returns:
-            list: List of works.
+            List of works.
         """
         endpoint = "library/works/retrieve/"
         works = self.get(endpoint)
@@ -86,7 +86,7 @@ class HTTPClientDakara(HTTPClient):
         """Create one or several works on the server.
 
         Args:
-            work (dict or list of dict): New work(s) representation.
+            work: New work(s) representation.
         """
         endpoint = "library/works/"
         self.post(endpoint, json=work)
@@ -95,8 +95,8 @@ class HTTPClientDakara(HTTPClient):
         """Update one work on the server.
 
         Args:
-            work_id (int): ID of the work to update.
-            work (dict): Work representation.
+            work_id: ID of the work to update.
+            work: Work representation.
         """
         endpoint = "library/works/{}/".format(work_id)
         self.put(endpoint, json=work)
@@ -105,7 +105,7 @@ class HTTPClientDakara(HTTPClient):
         """Prune works without songs.
 
         Return:
-            int: Number of deleted works.
+            Number of deleted works.
         """
         endpoint = "library/works/prune/"
         result = self.delete(endpoint)
@@ -117,7 +117,7 @@ class HTTPClientDakara(HTTPClient):
         """Create a tag on the server.
 
         Args:
-            tag (dict): JSON representation of a tag.
+            tag: JSON representation of a tag.
 
         Raises:
             TagAlreadyExistsError: If the tag exists on the server, i.e. if the
@@ -143,7 +143,7 @@ class HTTPClientDakara(HTTPClient):
         """Create a work type on the server.
 
         Args:
-            work_type (dict): JSON representation of a work type.
+            work_type: JSON representation of a work type.
 
         Raises:
             WorkTypeAlreadyExistsError: If the work type exists on the server,
@@ -152,7 +152,7 @@ class HTTPClientDakara(HTTPClient):
                 the server is not OK.
         """
 
-        def on_error(response):
+        def on_error(response: Response) -> BaseException:
             if response.status_code == 400:
                 return WorkTypeAlreadyExistsError()
 

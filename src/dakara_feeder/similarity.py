@@ -12,16 +12,16 @@ def calculate_file_path_similarity(
     Use a simple weighted sum formula.
 
     Args:
-        path1 (pathlib.Path): Path to compare.
-        path2 (pathlib.Path): Path to compare.
-        weight_dirname (float): Importance of the directory name in similarity
+        path1: Path to compare.
+        path2: Path to compare.
+        weight_dirname: Importance of the directory name in similarity
             calculation. Result is divided by the sum of all weights.
-        weight_basename (float): Importance of the base name in similarity
-            calculation. Result is divided by the sum of all weights.
+        weight_basename: Importance of the base name in similarity calculation.
+            Result is divided by the sum of all weights.
 
     Returns:
-        float: Similarity value beetween the two paths. Value is between 0
-        and 1. 1 representing high similarity.
+        Similarity value beetween the two paths. Value is between 0 and 1. 1
+        representing high similarity.
     """
     basename_similarity = compute_symmetric_gestalt_pattern_matching(
         path1.name, path2.name
@@ -42,11 +42,11 @@ def compute_symmetric_gestalt_pattern_matching(val1: str, val2: str) -> float:
     Compute the mean ratio of the two.
 
     Args:
-        val1 (str): Value to compare.
-        val2 (str): Value to compare.
+        val1: Value to compare.
+        val2: Value to compare.
 
     Returns:
-        float: Symmetric ratio of similarity.
+        Symmetric ratio of similarity.
     """
     return 0.5 * (
         SequenceMatcher(None, val1, val2).ratio()

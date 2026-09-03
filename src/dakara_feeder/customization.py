@@ -25,13 +25,13 @@ def get_custom_song(
         `split_path_object` for the syntax of `string`.
 
     Args:
-        string (str): Either name of a module or path to a file, containing a
+        string: Either name of a module or path to a file, containing a
             subclass of `dakara_feeder.song.BaseSong`. If the name of the class
             is not provided, then fallback to `default_class_name`.
-        default_class_name (str): Default song class name to use.
+        default_class_name: Default song class name to use.
 
     Returns:
-        class: Customized Song class.
+        Customized Song class.
 
     Raises:
         InvalidObjectTypeError: If the designated object is not a class, or if
@@ -100,13 +100,13 @@ def split_path_object(string: str) -> tuple[Path | None, str | None]:
     ... None, "my.object"
 
     Args:
-        string (str): Path and object separated by `::`.
+        string: Path and object separated by `::`.
 
     Returns:
-        tuple: Contains:
+        Contains:
 
-        1. pathlib.Path: The path of the file;
-        2. str: The object name.
+        0. The path of the file;
+        1. The object name.
     """
     # if nothing is given
     if not string:
@@ -135,7 +135,7 @@ def dir_in_path(directory: Path) -> Iterator[None]:
     manager.
 
     Args:
-        directory (pathlib.Path): Directory to add.
+        directory: Directory to add.
 
     Yields:
         Nothing.
@@ -157,10 +157,10 @@ def import_from_file(file_path: Path) -> ModuleType:
     """Import a custom file as a module.
 
     Args:
-        file_path (pathlib.Path): Path to a Python file to import.
+        file_path: Path to a Python file to import.
 
     Returns:
-        type: Imported module.
+        Imported module.
 
     Raises:
         InvalidObjectModuleNameError: If the given module name cannot be found.
@@ -182,11 +182,11 @@ def import_from_module(object_module_name: str) -> ModuleType:
     """Import a custom object from a given module name.
 
     Args:
-        object_module_name (str): Python name of the custom object to import.
+        object_module_name: Python name of the custom object to import.
             It can designate a module, a class, a function or anything.
 
     Returns:
-        type: Imported object.
+        Imported object.
 
     Raises:
         InvalidObjectModuleNameError: If the given module name cannot be found.

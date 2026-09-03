@@ -18,24 +18,22 @@ logger = logging.getLogger(__name__)
 
 @dataclass
 class TagsFeeder:
-    """Class to feed the Dakara server database with tags.
-
-    Args:
-        config (dict): Dictionary of config.
-        tags_file_path (pathlib.Path): Path to the tags file.
-        progress (bool): If `True`, a progress bar is displayed during long tasks.
-
-    Attributes:
-        bar (function): Progress bar to use.
-        http_client (web_client.HTTPClientDakara): Client for the Dakara server.
-        tags_file_path (str): Path to the tags file.
-    """
+    """Class to feed the Dakara server database with tags."""
 
     config: InitVar[Config | dict]
+    """Dictionary of config."""
+
     tags_file_path: Path
+    """Path to the tags file."""
+
     progress: InitVar[bool] = True
+    """If `True`, a progress bar is displayed during long tasks."""
+
     http_client: HTTPClientDakara = field(init=False)
+    """Client for the Dakara server."""
+
     bar: Callable = field(init=False)
+    """Progress bar to use."""
 
     def __post_init__(self, config, progress) -> None:
         # create objects

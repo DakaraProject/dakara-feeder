@@ -18,9 +18,10 @@ def is_video(file: Path) -> bool:
     """Detect known video extensions.
 
     Args:
-        file (pathlib.Path): File.
+        file: Path to the file.
 
-    Returns: True if the extension is known to be of a video file.
+    Returns:
+        `True` if the extension is known to be of a video file.
     """
     return file.suffix in VIDEO_EXTENSIONS
 
@@ -29,8 +30,9 @@ def is_audio(file: Path) -> bool:
     """Detect known video extensions.
 
     Args:
-        file (pathlib.Path): File.
+        file: Path to the file.
 
-    Returns: True if the extension is known to be of an audio file.
+    Returns:
+        `True` if the extension is known to be of an audio file.
     """
     return file.suffix in AUDIO_EXTENSIONS

@@ -19,11 +19,10 @@ def list_directory(path: Path) -> "list[SongPaths]":
     """List song files in given directory recursively.
 
     Args:
-        path (pathlib.Path): Path of directory to scan.
+        path: Path of directory to scan.
 
     Returns:
-        list of SongPaths: Paths of the files for each song. Paths are relative
-        to the given path.
+        Paths of the files for each song. Paths are relative to the given path.
     """
     logger.debug("Listing '%s'", path)
     files_list = [p.relative_to(path) for p in path.rglob("*") if p.is_file()]
@@ -45,10 +44,10 @@ def get_path_without_extension(path: Path) -> Path:
     """Remove extension from file path.
 
     Args:
-        path (pathlib.Path): Path to a file.
+        path: Path to a file.
 
     Returns:
-        pathlib.Path: Path to the file without the extension.
+        Path to the file without the extension.
 
     Example:
 
@@ -68,10 +67,10 @@ def get_main_type(file: Path) -> str | None:
     the magic numbers in the file.
 
     Args:
-        file (pathlib.Path): Absolute path to the file to extract the type.
+        file: Absolute path to the file to extract the type.
 
     Returns
-        str: Type if it can be extracted, `None` otherwise.
+        Type if it can be extracted, `None` otherwise.
     """
     # manual detection of video files
     if is_video(file):
@@ -107,10 +106,10 @@ def get_mimetype_by_magic_number(file: Path) -> str | None:
     This strategy is more costly and should be used as a second option.
 
     Args:
-        file (pathlib.Path): Absolute path to the file to extract the MIME type.
+        file: Absolute path to the file to extract the MIME type.
 
     Returns
-        str: MIME type. `None` if teh MIME type cannot be identified.
+        MIME type. `None` if teh MIME type cannot be identified.
     """
     instance = filetype.guess(file)
 
@@ -124,10 +123,10 @@ def get_mimetype_by_extension(file: Path) -> str | None:
     """Return the MIME type of a file based on its extension.
 
     Args:
-        file (pathlib.Path): Absolute path to the file to extract the MIME type.
+        file: Absolute path to the file to extract the MIME type.
 
     Returns
-        str: MIME type. `None` if the MIME type cannot be identified.
+        MIME type. `None` if the MIME type cannot be identified.
     """
     # TODO Use `guess_type_file` from Python 3.13
     mimetype, _ = mimetypes.guess_type(file, strict=False)
@@ -138,11 +137,11 @@ def group_by_type(files: Iterable[Path], path: Path) -> "list[SongPaths]":
     """Group files by extension.
 
     Args:
-        files (list of pathlib.Path): List of relative path to the files to group.
-        path (pathlib.Path): Path of directory to scan.
+        files: List of relative path to the files to group.
+        path: Path of directory to scan.
 
     Returns:
-        list of SongPaths: Paths of the files for each song.
+        Paths of the files for each song.
     """
     # sort files by their extension
     videos = []
@@ -194,16 +193,16 @@ def group_by_type(files: Iterable[Path], path: Path) -> "list[SongPaths]":
 
 @dataclass
 class SongPaths:
-    """Paths of files related to a song.
-
-    Attributes:
-        video (pathlib.Path): Path to the video file.
-        audio (pathlib.Path): Path to the audio file.
-        subtitle (pathlib.Path): Path to the subtitle file.
-        others (list of pathlib.Path): Paths of other files.
-    """
+    """Paths of files related to a song."""
 
     video: Path
+    """Path to the video file."""
+
     audio: Path | None = None
+    """Path to the audio file."""
+
     subtitle: Path | None = None
+    """Path to the subtitle file."""
+
     others: list[Path] | None = field(default_factory=list)
+    """Paths of other files."""

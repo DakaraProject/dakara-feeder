@@ -16,22 +16,17 @@ def is_subtitle(filename: Path) -> bool:
     Check the admissible file extensions for pysubs2.
 
     Args:
-        filename (pathlib.Path): Path of the file to check.
+        filename: Path of the file to check.
 
     Returns:
-        bool: `True` if the filename is a subtitle.
+        `True` if the filename is a subtitle.
     """
     return filename.suffix in formats.FILE_EXTENSION_TO_FORMAT_IDENTIFIER
 
 
 @dataclass
 class SubtitleParser(ABC):
-    """Abstract class for subtitle parser.
-
-    Args:
-        content (anything): Object containing the lyrics. Can be a complete
-            object or the full text of the lyrics.
-    """
+    """Abstract class for subtitle parser."""
 
     @classmethod
     @abstractmethod
@@ -39,10 +34,10 @@ class SubtitleParser(ABC):
         """Read a subtitle file and store the lyrics.
 
         Args:
-            filepath (pathlib.Path): Path of the file to extract lyrics from.
+            filepath: Path of the file to extract lyrics from.
 
         Returns:
-            SubtitleParser: Instance of the class for the given file.
+            Instance of the class for the given file.
         """
         raise NotImplementedError
 
@@ -52,10 +47,10 @@ class SubtitleParser(ABC):
         """Read a subtitle stream and store the lyrics.
 
         Args:
-            filecontent (str): Content of the file to extract lyrics from.
+            filecontent: Content of the file to extract lyrics from.
 
         Returns:
-            SubtitleParser: Instance of the class for the given content.
+            Instance of the class for the given content.
         """
         raise NotImplementedError
 
@@ -64,7 +59,7 @@ class SubtitleParser(ABC):
         """Extract lyrics.
 
         Returns:
-            str: Text of the lyrics.
+            Text of the lyrics.
         """
         raise NotImplementedError
 
@@ -80,43 +75,20 @@ class TXTSubtitleParser(SubtitleParser):
     >>> subtitle = TXTSubtitleParser.parse(file_path)
     >>> subtitle.get_lyrics()
     "Mary had a little lamb…"
-
-    Args:
-        content (text): Full text of the lyrics.
     """
 
     content: str
+    """Extracted subtitle."""
 
     @classmethod
     def parse(cls, filepath: Path) -> Self:
-        """Read a subtitle file and store the lyrics.
-
-        Args:
-            filepath (pathlib.Path): Path of the file to extract lyrics from.
-
-        Returns:
-            TXTSubtitleParser: Instance of the class for the given file.
-        """
         return cls(filepath.read_text())
 
     @classmethod
     def parse_string(cls, filecontent: str) -> Self:
-        """Read a subtitle stream and store the lyrics.
-
-        Args:
-            filecontent (str): Content of the file to extract lyrics from.
-
-        Returns:
-            TXTSubtitleParser: Instance of the class for the given content.
-        """
         return cls(filecontent)
 
     def get_lyrics(self) -> str:
-        """Extract lyrics.
-
-        Returns:
-            str: Text of the lyrics.
-        """
         return self.content
 
 
@@ -135,14 +107,6 @@ class Pysubs2SubtitleParser(SubtitleParser):
     >>> subtitle = Pysubs2SubtitleParser.parse(file_path)
     >>> subtitle.get_lyrics()
     "Mary had a little lamb…"
-
-    Attributes:
-        content (pysubs2.SSAFile): Parsed subtitle.
-        override_sequence (re.Pattern): Regex that matches any tag and any
-            drawing area.
-
-    Args:
-        content (pysubs2.SSAFile): Parsed subtitle.
     """
 
     override_sequence: ClassVar[re.Pattern[str]] = re.compile(
@@ -159,18 +123,20 @@ class Pysubs2SubtitleParser(SubtitleParser):
             """,
         re.UNICODE | re.VERBOSE,
     )
+    """Regex that matches any tag and any drawing area."""
 
     content: SSAFile
+    """Parsed subtitle."""
 
     @classmethod
     def parse(cls, filepath: Path) -> Self:
         """Read a subtitle file and store the lyrics.
 
         Args:
-            filepath (pathlib.Path): Path of the file to extract lyrics from.
+            filepath: Path of the file to extract lyrics from.
 
         Returns:
-            Pysubs2SubtitleParser: Instance of the class for the given file.
+            Instance of the class for the given file.
 
         Raises:
             SubtitleNotFoundError: If the subtitle file does not exist.
@@ -194,10 +160,10 @@ class Pysubs2SubtitleParser(SubtitleParser):
         """Read a subtitle stream and store the lyrics.
 
         Args:
-            filecontent (str): Content of the file to extract lyrics from.
+            filecontent: Content of the file to extract lyrics from.
 
         Returns:
-            Pysubs2SubtitleParser: Instance of the class for the given content.
+            Instance of the class for the given content.
 
         Raises:
             SubtitleParseError: If the subtitle stream cannot be parsed.
@@ -221,7 +187,7 @@ class Pysubs2SubtitleParser(SubtitleParser):
                 lines" in the file.
 
         Returns:
-            str: Cleaned lyrics.
+            Cleaned lyrics.
         """
         lyrics = []
 

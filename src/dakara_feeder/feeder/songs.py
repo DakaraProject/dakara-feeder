@@ -26,40 +26,44 @@ logger = logging.getLogger(__name__)
 
 @dataclass
 class SongsFeeder:
-    """Class to feed the Dakara server database with songs.
-
-    Args:
-        config (dict): Dictionary of config.
-        force_update (bool): If `True`, the feeder will re-parse and re-upload
-            songs that do not seem to have changed.
-        prune (bool): If `True`, artists and works without songs are deleted at
-            the end.
-        progress (bool): If `True`, a progress bar is displayed during long tasks.
-
-    Attributes:
-        http_client (web_client.HTTPClientDakara): Client for the Dakara server.
-        kara_folder_path (pathlib.Path): Path to the scanned folder containing
-            karaoke files.
-        songs_per_chunk (int): Number of songs per chunk to send to server when
-            creating songs.
-        bar (function): Progress bar to use.
-        song_class_module_name (str): Module name of the custom song class to
-            use.
-        song_class (type): Custom song class to use. Must be a subclass of
-            `dakara_feeder.song.BaseSong`.
-    """
+    """Class to feed the Dakara server database with songs."""
 
     config: InitVar[Config | dict]
+    """Dictionary of config."""
+
     force_update: bool = False
+    """If `True`, the feeder will re-parse and re-upload songs that do not seem
+    to have changed.
+    """
+
     prune: bool = True
+    """If `True`, artists and works without songs are deleted at the end."""
+
     progress: InitVar[bool] = True
+    """If `True`, a progress bar is displayed during long tasks."""
+
     http_client: HTTPClientDakara = field(init=False)
+    """Client for the Dakara server."""
+
     kara_folder_path: Path = field(init=False)
+    """Path to the scanned folder containing karaoke files."""
+
     songs_per_chunk: int = field(init=False)
+    """Number of songs per chunk to send to server when creating songs."""
+
     bar: Callable = field(init=False)
+    """Progress bar to use."""
+
     song_class_module_name: str = field(init=False)
+    """Module name of the custom song class to use."""
+
     song_class: Type[BaseSong] = field(init=False, default=BaseSong)
+    """Custom song class to use. Must be a subclass of
+    `dakara_feeder.song.BaseSong`.
+    """
+
     metadata_parser_class: Type[MetadataParser] = field(init=False)
+    """Class of the metadata parser to use."""
 
     def __post_init__(self, config, progress=True) -> None:
         # create objects

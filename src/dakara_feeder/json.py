@@ -11,13 +11,13 @@ def get_json_file_content(file_path: Path, key: str | None = None) -> Any:
     """Load content of the given JSON file.
 
     Args:
-        file_path (pathlib.Path): Path to the JSON file.
-        key (str): If given, only this key of the JSON file will be returned.
+        file_path: Path to the JSON file.
+        key: If given, only this key of the JSON file will be returned.
             If the key does not exist, raise an `JsonContentInvalidError`
             error.
 
     Returns:
-        dict: Content of the JSON file.
+        Content of the JSON file.
 
     Raises:
         JsonFileNotFoundError: If the JSON file cannot be found.

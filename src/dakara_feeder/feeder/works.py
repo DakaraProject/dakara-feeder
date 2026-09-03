@@ -23,30 +23,28 @@ WORKS_PER_CHUNK = 100
 
 @dataclass
 class WorksFeeder:
-    """Class to feed the Dakara server database with works.
-
-    Args:
-        config (dict): Dictionary of config.
-        works_file_path (pathlib.Path): Path to the JSON file containing works.
-        update_only (bool): If `True`, will not create works that do not exist on
-            the server.
-        progress (bool): If `True`, a progress bar is displayed during long tasks.
-
-    Attributes:
-        http_client (web_client.HTTPClientDakara): Client for the Dakara server.
-        bar (function): Progress bar to use.
-        works_file_path (pathlib.Path): Path to the JSON file containing works.
-        update_only (bool): If `True`, will not create works that do not exist on
-            the server.
-    """
+    """Class to feed the Dakara server database with works."""
 
     config: InitVar[Config | dict]
+    """Dictionary of config."""
+
     works_file_path: Path
+    """Path to the JSON file containing works."""
+
     update_only: bool = False
+    """If `True`, will not create works that do not exist on the server."""
+
     progress: InitVar[bool] = True
+    """If `True`, a progress bar is displayed during long tasks."""
+
     http_client: HTTPClientDakara = field(init=False)
+    """Client for the Dakara server."""
+
     bar: Callable = field(init=False)
+    """Progress bar to use."""
+
     works_per_chunk: int = field(init=False)
+    """Number of works per chunk to send to server when creating works."""
 
     def __post_init__(self, config, progress) -> None:
         # create objects
@@ -69,11 +67,11 @@ class WorksFeeder:
         lower case.
 
         Args:
-            work (dict): Work to stringiny, with the same structure accepted by
-                the server.
+            work: Work to stringiny, with the same structure accepted by the
+                server.
 
         Returns:
-            str: Stringified version of the work.
+            Stringified version of the work.
         """
         return "-".join(
             [work["title"], work.get("subtitle", ""), work["work_type"]["query_name"]]
@@ -83,8 +81,8 @@ class WorksFeeder:
         """Check works format.
 
         Args:
-            works_by_type (dict): Key is work type, value is list of
-                representation of works.
+            works_by_type: Key is work type, value is list of representation of
+                works.
 
         Raises:
             WorksInvalidError: If works of a work type are not stored in a

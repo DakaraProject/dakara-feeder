@@ -15,14 +15,7 @@ logger = logging.getLogger(__name__)
 
 @dataclass
 class SubtitleExtractor(ABC):
-    """Abstract class for subtitle extractor.
-
-    Args:
-        content (anything): Object containing the lyrics. Can be a complete
-            object or the full text of the lyrics.
-    """
-
-    content: str = field(default_factory=str)
+    """Abstract class for subtitle extractor."""
 
     @staticmethod
     @abstractmethod
@@ -30,7 +23,7 @@ class SubtitleExtractor(ABC):
         """Check if the parser is callable.
 
         Returns:
-            bool: `True` if the parser can be called.
+            `True` if the parser can be called.
         """
         raise NotImplementedError
 
@@ -40,22 +33,26 @@ class SubtitleExtractor(ABC):
         """Extract lyrics form a file.
 
         Args:
-            input_file_path (str): Path to the input file.
+            input_file_path: Path to the input file.
         """
         raise NotImplementedError
 
+    @abstractmethod
     def get_subtitle(self) -> str:
         """Retrieve lyrics.
 
         Returns:
-            str: Lyrics.
+            Lyrics.
         """
-        return self.content
+        raise NotImplementedError
 
 
 @dataclass
 class FFmpegSubtitleExtractor(SubtitleExtractor):
     """Subtitle extractor using FFmpeg."""
+
+    content: str = field(default_factory=str)
+    """Extracted lyrics."""
 
     @staticmethod
     def is_available() -> bool:
@@ -78,7 +75,7 @@ class FFmpegSubtitleExtractor(SubtitleExtractor):
         output file given.
 
         Args:
-            input_file_path (str): Path to the input file.
+            input_file_path: Path to the input file.
 
         Raises:
             FFmpegNotInstalledError: If FFmpeg is not installed.
@@ -108,6 +105,9 @@ class FFmpegSubtitleExtractor(SubtitleExtractor):
 
             # otherwise extract content
             return cls(output_file_path.read_text())
+
+    def get_subtitle(self) -> str:
+        return self.content
 
 
 class FFmpegNotInstalledError(DakaraError):

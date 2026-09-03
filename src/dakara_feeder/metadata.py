@@ -26,17 +26,20 @@ class MetadataParser(ABC):
         """Check if the parser is callable.
 
         Returns:
-            bool: `True` if the parser can be called.
+            `True` if the parser can be called.
         """
         raise NotImplementedError
 
     @classmethod
     @abstractmethod
-    def parse(cls, filename: Path) -> Self:
+    def parse(cls, filepath: Path) -> Self:
         """Parse metadata from file name.
 
         Args:
-            filename (str): Path of the file to parse.
+            filepath: Path of the file to parse.
+
+        Returns:
+            Instance of the parser.
         """
         raise NotImplementedError
 
@@ -45,8 +48,7 @@ class MetadataParser(ABC):
         """Get duration as timedelta object.
 
         Returns:
-            datetime.timedelta: Duration or `timedelta(0)` if unable to get
-            it.
+            Duration or `timedelta(0)` if unable to get it.
         """
         raise NotImplementedError
 
@@ -55,7 +57,7 @@ class MetadataParser(ABC):
         """Get number of audio tracks.
 
         Returns:
-            int: Number of audio tracks. 0 if unable to detect a track.
+            Number of audio tracks. 0 if unable to detect a track.
         """
         raise NotImplementedError
 
@@ -64,7 +66,7 @@ class MetadataParser(ABC):
         """Get number of subtitle tracks.
 
         Returns:
-            int: Number of subtitle tracks. 0 if unable to detect a track.
+            Number of subtitle tracks. 0 if unable to detect a track.
         """
         raise NotImplementedError
 
@@ -89,7 +91,7 @@ class NullMetadataParser(MetadataParser):
         return True
 
     @classmethod
-    def parse(cls, filename: Path) -> Self:
+    def parse(cls, filepath: Path) -> Self:
         return cls()
 
     def get_duration(self) -> timedelta:
@@ -121,17 +123,21 @@ class MediainfoMetadataParser(MetadataParser):
     """
 
     metadata: MediaInfo
+    """Metadata in MediaInfo format."""
 
     @staticmethod
     def is_available() -> bool:
         return MediaInfo.can_parse()
 
     @classmethod
-    def parse(cls, filename: Path) -> Self:
+    def parse(cls, filepath: Path) -> Self:
         """Parse metadata from file name.
 
         Args:
-            filename (str): Path of the file to parse.
+            filepath: Path of the file to parse.
+
+        Returns:
+            Instance of the parser.
 
         Raises:
             MediainfoNotInstalledError: If Mediainfo is not installed.
@@ -142,16 +148,16 @@ class MediainfoMetadataParser(MetadataParser):
             raise MediainfoNotInstalledError("Mediainfo not installed")
 
         try:
-            metadata = MediaInfo.parse(str(filename))
+            metadata = MediaInfo.parse(str(filepath))
 
         except FileNotFoundError as error:
             raise MediaNotFoundError(
-                "Media file '{}' not found".format(filename)
+                "Media file '{}' not found".format(filepath)
             ) from error
 
         except BaseException as error:
             raise MediaParseError(
-                "Error when processing media file '{}': {}".format(filename, error)
+                "Error when processing media file '{}': {}".format(filepath, error)
             ) from error
 
         return cls(metadata)
@@ -193,6 +199,7 @@ class FFProbeMetadataParser(MetadataParser):
     """
 
     metadata: dict[str, Any]
+    """Metadata stored as a dictionary."""
 
     @staticmethod
     def is_available() -> bool:
@@ -208,11 +215,14 @@ class FFProbeMetadataParser(MetadataParser):
             return False
 
     @classmethod
-    def parse(cls, filename: Path) -> Self:
+    def parse(cls, filepath: Path) -> Self:
         """Parse metadata from file name.
 
         Args:
-            filename (pathlib.Path): Path of the file to parse.
+            filepath: Path of the file to parse.
+
+        Returns:
+            Instance of the parser.
 
         Raises:
             FFProbeNotInstalledError: If FFProbe is not installed.
@@ -230,7 +240,7 @@ class FFProbeMetadataParser(MetadataParser):
             "json",
             "-show_format",
             "-show_streams",
-            str(filename),
+            str(filepath),
         ]
 
         process = subprocess.run(
@@ -240,12 +250,12 @@ class FFProbeMetadataParser(MetadataParser):
         # check errors
         if process.returncode:
             # check the file exists
-            if not filename.exists():
-                raise MediaNotFoundError("Media file '{}' not found".format(filename))
+            if not filepath.exists():
+                raise MediaNotFoundError("Media file '{}' not found".format(filepath))
 
             # otherwise
             raise MediaParseError(
-                "Error when processing media file '{}'".format(filename)
+                "Error when processing media file '{}'".format(filepath)
             )
 
         return cls(json.loads(process.stdout.decode(sys.stdout.encoding)))
@@ -294,11 +304,11 @@ def get_parser_class(name: str | None = None) -> Type[MetadataParser]:
     """Retrieve a metadata parser class on name.
 
     Args:
-        name (str): Name of the metadata parser. It will be converted to lower
-            case. If `None`, returns `FFProbeMetadataParser`.
+        name: Name of the metadata parser. It will be converted to lower case.
+            If `None`, returns `FFProbeMetadataParser`.
 
     Returns:
-        type: Metadata parser class.
+        Metadata parser class.
     """
     if name is None:
         return FFProbeMetadataParser

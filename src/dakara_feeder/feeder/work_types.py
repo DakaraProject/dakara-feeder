@@ -18,24 +18,22 @@ logger = logging.getLogger(__name__)
 
 @dataclass
 class WorkTypesFeeder:
-    """Class to feed the Dakara server database with work types.
-
-    Args:
-        config (dict): Dictionary of config.
-        work_types_file_path (pathlib.Path): Path to the work types file.
-        progress (bool): If `True`, a progress bar is displayed during long tasks.
-
-    Attributes:
-        bar (function): Progress bar to use.
-        http_client (web_client.HTTPClientDakara): Client for the Dakara server.
-        work_types_file_path (str): Path to the work types file.
-    """
+    """Class to feed the Dakara server database with work types."""
 
     config: InitVar[Config | dict]
+    """Dictionary of config."""
+
     work_types_file_path: Path
+    """Path to the work types file."""
+
     progress: InitVar[bool] = True
+    """If `True`, a progress bar is displayed during long tasks."""
+
     http_client: HTTPClientDakara = field(init=False)
+    """Client for the Dakara server."""
+
     bar: Callable = field(init=False)
+    """Progress bar to use."""
 
     def __post_init__(self, config, progress) -> None:
         # create objects
