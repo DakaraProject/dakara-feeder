@@ -4,65 +4,72 @@ import json
 import subprocess
 import sys
 from abc import ABC, abstractmethod
+from dataclasses import dataclass
 from datetime import timedelta
+from pathlib import Path
+from typing import Any, Self, Type
 
 from dakara_base.exceptions import DakaraError
 from pymediainfo import MediaInfo
 
 
+@dataclass
 class MetadataParser(ABC):
     """Base class for metadata parser.
 
     Abstract class for the various metadata parsers available.
     """
 
-    def __init__(self, metadata):
-        self.metadata = metadata
-
     @staticmethod
     @abstractmethod
-    def is_available():
+    def is_available() -> bool:
         """Check if the parser is callable.
 
         Returns:
             bool: `True` if the parser can be called.
         """
+        raise NotImplementedError
 
     @classmethod
     @abstractmethod
-    def parse(cls, filename):
+    def parse(cls, filename: Path) -> Self:
         """Parse metadata from file name.
 
         Args:
             filename (str): Path of the file to parse.
         """
+        raise NotImplementedError
 
     @abstractmethod
-    def get_duration(self):
+    def get_duration(self) -> timedelta:
         """Get duration as timedelta object.
 
         Returns:
             datetime.timedelta: Duration or `timedelta(0)` if unable to get
             it.
         """
+        raise NotImplementedError
 
     @abstractmethod
-    def get_audio_tracks_count(self):
+    def get_audio_tracks_count(self) -> int:
         """Get number of audio tracks.
 
         Returns:
             int: Number of audio tracks. 0 if unable to detect a track.
         """
+        raise NotImplementedError
 
     @abstractmethod
-    def get_subtitle_tracks_count(self):
+    def get_subtitle_tracks_count(self) -> int:
         """Get number of subtitle tracks.
 
         Returns:
             int: Number of subtitle tracks. 0 if unable to detect a track.
         """
+        raise NotImplementedError
 
 
+@dataclass
 class NullMetadataParser(MetadataParser):
     """Dummy metedata parser.
 
@@ -78,23 +85,24 @@ class NullMetadataParser(MetadataParser):
     """
 
     @staticmethod
-    def is_available():
+    def is_available() -> bool:
         return True
 
     @classmethod
-    def parse(cls, filename):
-        return cls(filename)
+    def parse(cls, filename: Path) -> Self:
+        return cls()
 
-    def get_duration(self):
+    def get_duration(self) -> timedelta:
         return timedelta(0)
 
-    def get_audio_tracks_count(self):
+    def get_audio_tracks_count(self) -> int:
         return 0
 
-    def get_subtitle_tracks_count(self):
+    def get_subtitle_tracks_count(self) -> int:
         return 0
 
 
+@dataclass
 class MediainfoMetadataParser(MetadataParser):
     """Metadata parser based on PyMediaInfo (wrapper for MediaInfo).
 
@@ -112,12 +120,14 @@ class MediainfoMetadataParser(MetadataParser):
     datetime.timedelta(seconds=42)
     """
 
+    metadata: MediaInfo
+
     @staticmethod
-    def is_available():
+    def is_available() -> bool:
         return MediaInfo.can_parse()
 
     @classmethod
-    def parse(cls, filename):
+    def parse(cls, filename: Path) -> Self:
         """Parse metadata from file name.
 
         Args:
@@ -132,7 +142,7 @@ class MediainfoMetadataParser(MetadataParser):
             raise MediainfoNotInstalledError("Mediainfo not installed")
 
         try:
-            metadata = MediaInfo.parse(filename)
+            metadata = MediaInfo.parse(str(filename))
 
         except FileNotFoundError as error:
             raise MediaNotFoundError(
@@ -146,18 +156,19 @@ class MediainfoMetadataParser(MetadataParser):
 
         return cls(metadata)
 
-    def get_duration(self):
+    def get_duration(self) -> timedelta:
         general_track = self.metadata.tracks[0]
         duration = getattr(general_track, "duration", 0) or 0
         return timedelta(milliseconds=int(duration))
 
-    def get_audio_tracks_count(self):
+    def get_audio_tracks_count(self) -> int:
         return len([t for t in self.metadata.tracks if t.track_type == "Audio"])
 
-    def get_subtitle_tracks_count(self):
+    def get_subtitle_tracks_count(self) -> int:
         return len([t for t in self.metadata.tracks if t.track_type == "Text"])
 
 
+@dataclass
 class FFProbeMetadataParser(MetadataParser):
     """Metadata parser based on ffprobe.
 
@@ -181,8 +192,10 @@ class FFProbeMetadataParser(MetadataParser):
     datetime.timedelta(seconds=42)
     """
 
+    metadata: dict[str, Any]
+
     @staticmethod
-    def is_available():
+    def is_available() -> bool:
         try:
             subprocess.run(
                 ["ffprobe", "-version"],
@@ -195,7 +208,7 @@ class FFProbeMetadataParser(MetadataParser):
             return False
 
     @classmethod
-    def parse(cls, filename):
+    def parse(cls, filename: Path) -> Self:
         """Parse metadata from file name.
 
         Args:
@@ -217,7 +230,7 @@ class FFProbeMetadataParser(MetadataParser):
             "json",
             "-show_format",
             "-show_streams",
-            filename,
+            str(filename),
         ]
 
         process = subprocess.run(
@@ -237,7 +250,7 @@ class FFProbeMetadataParser(MetadataParser):
 
         return cls(json.loads(process.stdout.decode(sys.stdout.encoding)))
 
-    def get_duration(self):
+    def get_duration(self) -> timedelta:
         # try in generic location
         if "format" in self.metadata:
             if "duration" in self.metadata["format"]:
@@ -253,7 +266,7 @@ class FFProbeMetadataParser(MetadataParser):
         # if nothing is found
         return timedelta(0)
 
-    def get_audio_tracks_count(self):
+    def get_audio_tracks_count(self) -> int:
         if "streams" not in self.metadata:
             return 0
 
@@ -261,7 +274,7 @@ class FFProbeMetadataParser(MetadataParser):
             [s for s in self.metadata["streams"] if s.get("codec_type") == "audio"]
         )
 
-    def get_subtitle_tracks_count(self):
+    def get_subtitle_tracks_count(self) -> int:
         if "streams" not in self.metadata:
             return 0
 
@@ -270,14 +283,14 @@ class FFProbeMetadataParser(MetadataParser):
         )
 
 
-parsers = {
+parsers: dict[str, Type[MetadataParser]] = {
     "null": NullMetadataParser,
     "mediainfo": MediainfoMetadataParser,
     "ffprobe": FFProbeMetadataParser,
 }
 
 
-def get_parser_class(name=None):
+def get_parser_class(name: str | None = None) -> Type[MetadataParser]:
     """Retrieve a metadata parser class on name.
 
     Args:

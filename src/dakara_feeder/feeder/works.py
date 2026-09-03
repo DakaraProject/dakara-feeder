@@ -1,7 +1,11 @@
 """Feeder for works."""
 
 import logging
+from dataclasses import InitVar, dataclass, field
+from pathlib import Path
+from typing import Callable
 
+from dakara_base.config import Config
 from dakara_base.exceptions import DakaraError
 from dakara_base.progress_bar import null_bar, progress_bar
 
@@ -14,8 +18,10 @@ logger = logging.getLogger(__name__)
 
 
 WORKS_PER_CHUNK = 100
+"""Number of works to send to server in one chunck."""
 
 
+@dataclass
 class WorksFeeder:
     """Class to feed the Dakara server database with works.
 
@@ -34,22 +40,28 @@ class WorksFeeder:
             the server.
     """
 
-    def __init__(self, config, works_file_path, update_only=False, progress=True):
+    config: InitVar[Config | dict]
+    works_file_path: Path
+    update_only: bool = False
+    progress: InitVar[bool] = True
+    http_client: HTTPClientDakara = field(init=False)
+    bar: Callable = field(init=False)
+    works_per_chunk: int = field(init=False)
+
+    def __post_init__(self, config, progress) -> None:
         # create objects
         self.http_client = HTTPClientDakara(config["server"], endpoint_prefix="api")
         self.bar = progress_bar if progress else null_bar
-        self.works_file_path = works_file_path
-        self.update_only = update_only
         self.works_per_chunk = config["server"].get("works_per_chunk", WORKS_PER_CHUNK)
 
-    def load(self):
+    def load(self) -> None:
         """Execute side-effect initialization tasks."""
         # authenticate to server
         self.http_client.load()
         self.http_client.authenticate()
 
     @staticmethod
-    def stringify_work(work):
+    def stringify_work(work: dict) -> str:
         """Create a string version of a work.
 
         The string contains the title, the subtitle (replaced by an empty string
@@ -67,7 +79,7 @@ class WorksFeeder:
             [work["title"], work.get("subtitle", ""), work["work_type"]["query_name"]]
         ).lower()
 
-    def check(self, works_by_type):
+    def check(self, works_by_type: dict) -> None:
         """Check works format.
 
         Args:
@@ -114,7 +126,7 @@ class WorksFeeder:
                                 )
                             )
 
-    def feed(self):
+    def feed(self) -> None:
         """Execute the feeding action."""
         # get list of works on the server
         old_works = self.http_client.retrieve_works()

@@ -1,9 +1,12 @@
 """Compute similarities."""
 
 from difflib import SequenceMatcher
+from pathlib import Path
 
 
-def calculate_file_path_similarity(path1, path2, weight_dirname=1, weight_basename=8):
+def calculate_file_path_similarity(
+    path1: Path, path2: Path, weight_dirname: float = 1, weight_basename: float = 8
+) -> float:
     """Calculate file path similarity, according more value to file name.
 
     Use a simple weighted sum formula.
@@ -32,7 +35,7 @@ def calculate_file_path_similarity(path1, path2, weight_dirname=1, weight_basena
     ) / (weight_dirname + weight_basename)
 
 
-def compute_symmetric_gestalt_pattern_matching(val1, val2):
+def compute_symmetric_gestalt_pattern_matching(val1: str, val2: str) -> float:
     """Compute a symmetric ratio using `SequenceMatcher`.
 
     Use two `SequenceMatcher` instances with reversed arguments position.

@@ -6,6 +6,8 @@ import logging
 import sys
 from contextlib import contextmanager
 from pathlib import Path
+from types import ModuleType
+from typing import Iterator, Type
 
 from dakara_base.exceptions import DakaraError
 
@@ -14,7 +16,9 @@ from dakara_feeder.song import BaseSong
 logger = logging.getLogger(__name__)
 
 
-def get_custom_song(string, default_class_name="Song"):
+def get_custom_song(
+    string: str, default_class_name: str | None = None
+) -> Type[BaseSong]:
     """Get the customized Song class.
 
     See also:
@@ -33,6 +37,9 @@ def get_custom_song(string, default_class_name="Song"):
         InvalidObjectTypeError: If the designated object is not a class, or if
             it does not inherit from Song.
     """
+    if default_class_name is None:
+        default_class_name = "Song"
+
     # import a file or a module
     file_path, module_name = split_path_object(string)
     if file_path is not None:
@@ -79,7 +86,7 @@ def get_custom_song(string, default_class_name="Song"):
     return custom_class
 
 
-def split_path_object(string):
+def split_path_object(string: str) -> tuple[Path | None, str | None]:
     """Split string containnig a path and an object.
 
     The string is in the form `path::object`, each part is optional. The
@@ -109,11 +116,8 @@ def split_path_object(string):
     if "::" in string:
         path, obj = string.split("::")
 
-        # if no object is provided
-        if not obj:
-            obj = None
-
-        return Path(path), obj
+        # if no object is provided, pass None
+        return Path(path), obj or None
 
     # only path given
     if ".py" in string:
@@ -124,7 +128,7 @@ def split_path_object(string):
 
 
 @contextmanager
-def dir_in_path(directory):
+def dir_in_path(directory: Path) -> Iterator[None]:
     """Temporarily add a directory to the top of the Python path.
 
     Python path is reseted to its initial state when leaving the context
@@ -132,6 +136,9 @@ def dir_in_path(directory):
 
     Args:
         directory (pathlib.Path): Directory to add.
+
+    Yields:
+        Nothing.
     """
     # get copy of system path
     old_path_list = sys.path.copy()
@@ -146,7 +153,7 @@ def dir_in_path(directory):
         sys.path = old_path_list
 
 
-def import_from_file(file_path):
+def import_from_file(file_path: Path) -> ModuleType:
     """Import a custom file as a module.
 
     Args:
@@ -171,7 +178,7 @@ def import_from_file(file_path):
         ) from error
 
 
-def import_from_module(object_module_name):
+def import_from_module(object_module_name: str) -> ModuleType:
     """Import a custom object from a given module name.
 
     Args:

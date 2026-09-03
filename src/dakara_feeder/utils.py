@@ -1,7 +1,9 @@
 """Various utilities."""
 
+from typing import Iterable
 
-def divide_chunks(listing, size):
+
+def divide_chunks(listing: list, size: int) -> Iterable[list]:
     """Yield successive chunks from given listing.
 
     Args:
@@ -16,7 +18,7 @@ def divide_chunks(listing, size):
         yield listing[i : i + size]
 
 
-def clean_dict(target, keys):
+def clean_dict(target: dict, keys: list) -> dict:
     """Rebuild a new dictionary from requested keys.
 
     Args:

@@ -3,14 +3,17 @@
 import logging
 import subprocess
 from abc import ABC, abstractmethod
+from dataclasses import dataclass, field
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from typing import Self
 
 from dakara_base.exceptions import DakaraError
 
 logger = logging.getLogger(__name__)
 
 
+@dataclass
 class SubtitleExtractor(ABC):
     """Abstract class for subtitle extractor.
 
@@ -19,28 +22,29 @@ class SubtitleExtractor(ABC):
             object or the full text of the lyrics.
     """
 
-    def __init__(self, content=""):
-        self.content = content
+    content: str = field(default_factory=str)
 
     @staticmethod
     @abstractmethod
-    def is_available():
+    def is_available() -> bool:
         """Check if the parser is callable.
 
         Returns:
             bool: `True` if the parser can be called.
         """
+        raise NotImplementedError
 
     @classmethod
     @abstractmethod
-    def extract(cls, filepath):
+    def extract(cls, filepath: Path) -> Self:
         """Extract lyrics form a file.
 
         Args:
             input_file_path (str): Path to the input file.
         """
+        raise NotImplementedError
 
-    def get_subtitle(self):
+    def get_subtitle(self) -> str:
         """Retrieve lyrics.
 
         Returns:
@@ -49,11 +53,12 @@ class SubtitleExtractor(ABC):
         return self.content
 
 
+@dataclass
 class FFmpegSubtitleExtractor(SubtitleExtractor):
     """Subtitle extractor using FFmpeg."""
 
     @staticmethod
-    def is_available():
+    def is_available() -> bool:
         try:
             subprocess.run(
                 ["ffmpeg", "-version"],
@@ -66,7 +71,7 @@ class FFmpegSubtitleExtractor(SubtitleExtractor):
             return False
 
     @classmethod
-    def extract(cls, input_file_path):
+    def extract(cls, input_file_path: Path) -> Self:
         """Extract lyrics form a file.
 
         Try to extract the first subtitle of the given input file into the
@@ -85,7 +90,14 @@ class FFmpegSubtitleExtractor(SubtitleExtractor):
             output_file_path = Path(directory) / "output.ass"
 
             process = subprocess.run(
-                ["ffmpeg", "-i", input_file_path, "-map", "0:s:0", output_file_path],
+                [
+                    "ffmpeg",
+                    "-i",
+                    str(input_file_path),
+                    "-map",
+                    "0:s:0",
+                    str(output_file_path),
+                ],
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
             )

@@ -2,7 +2,10 @@
 
 import logging
 import mimetypes
+from dataclasses import dataclass, field
 from itertools import groupby
+from pathlib import Path
+from typing import Iterable
 
 import filetype
 
@@ -12,7 +15,7 @@ from dakara_feeder.subtitle.parsing import is_subtitle
 logger = logging.getLogger(__name__)
 
 
-def list_directory(path):
+def list_directory(path: Path) -> "list[SongPaths]":
     """List song files in given directory recursively.
 
     Args:
@@ -38,7 +41,7 @@ def list_directory(path):
     return listing
 
 
-def get_path_without_extension(path):
+def get_path_without_extension(path: Path) -> Path:
     """Remove extension from file path.
 
     Args:
@@ -55,7 +58,7 @@ def get_path_without_extension(path):
     return path.parent / path.stem
 
 
-def get_main_type(file):
+def get_main_type(file: Path) -> str | None:
     """Get the type of a given file.
 
     First try a manual detection on expected extensions, as this is required
@@ -98,7 +101,7 @@ def get_main_type(file):
     return maintype
 
 
-def get_mimetype_by_magic_number(file):
+def get_mimetype_by_magic_number(file: Path) -> str | None:
     """Return the MIME type of a file based on its magic number.
 
     This strategy is more costly and should be used as a second option.
@@ -109,7 +112,7 @@ def get_mimetype_by_magic_number(file):
     Returns
         str: MIME type. `None` if teh MIME type cannot be identified.
     """
-    instance = filetype.guess(str(file))
+    instance = filetype.guess(file)
 
     if instance:
         return instance.mime
@@ -117,7 +120,7 @@ def get_mimetype_by_magic_number(file):
     return None
 
 
-def get_mimetype_by_extension(file):
+def get_mimetype_by_extension(file: Path) -> str | None:
     """Return the MIME type of a file based on its extension.
 
     Args:
@@ -131,7 +134,7 @@ def get_mimetype_by_extension(file):
     return mimetype
 
 
-def group_by_type(files, path):
+def group_by_type(files: Iterable[Path], path: Path) -> "list[SongPaths]":
     """Group files by extension.
 
     Args:
@@ -189,6 +192,7 @@ def group_by_type(files, path):
     ]
 
 
+@dataclass
 class SongPaths:
     """Paths of files related to a song.
 
@@ -199,19 +203,7 @@ class SongPaths:
         others (list of pathlib.Path): Paths of other files.
     """
 
-    def __init__(self, video, audio=None, subtitle=None, others=None):
-        self.video = video
-        self.audio = audio
-        self.subtitle = subtitle
-        self.others = [] if others is None else others
-
-    def __eq__(self, other):
-        return self.__hash__() == other.__hash__()
-
-    def __hash__(self):
-        return hash(str(self))
-
-    def __repr__(self):
-        return "video: {}, audio: {}, subtitle: {}, others: {}".format(
-            self.video, self.audio, self.subtitle, self.others
-        )
+    video: Path
+    audio: Path | None = None
+    subtitle: Path | None = None
+    others: list[Path] | None = field(default_factory=list)

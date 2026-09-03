@@ -1,9 +1,12 @@
 """Manage differences."""
 
 import itertools
+from typing import Any, Callable
 
 
-def generate_diff(old_list, new_list):
+def generate_diff(
+    old_list: list[Any], new_list: list[Any]
+) -> tuple[list[Any], list[Any], list[Any]]:
     """Returns 3 lists of added, deleted and unchanged elements.
 
     Added elements are elements presents in `new_list` but not in `old_list`.
@@ -31,7 +34,12 @@ def generate_diff(old_list, new_list):
     return list(added), list(deleted), list(unchanged)
 
 
-def match_similar(list1, list2, compute_similarity, threshold=0.8):
+def match_similar(
+    list1: list[Any],
+    list2: list[Any],
+    compute_similarity: Callable[[Any, Any], float],
+    threshold: float = 0.8,
+) -> tuple[list[Any], list[Any], list[Any]]:
     """Match similar strings between two lists using a provided method.
 
     Args:

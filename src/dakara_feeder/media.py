@@ -1,3 +1,5 @@
+from pathlib import Path
+
 VIDEO_EXTENSIONS = (
     ".mkv",
     ".mp4",
@@ -12,7 +14,7 @@ AUDIO_EXTENSIONS = (
 """Known audio extensions."""
 
 
-def is_video(file):
+def is_video(file: Path) -> bool:
     """Detect known video extensions.
 
     Args:
@@ -23,7 +25,7 @@ def is_video(file):
     return file.suffix in VIDEO_EXTENSIONS
 
 
-def is_audio(file):
+def is_audio(file: Path) -> bool:
     """Detect known video extensions.
 
     Args:

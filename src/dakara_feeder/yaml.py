@@ -1,10 +1,13 @@
 """Open YAML files safely."""
 
+from pathlib import Path
+from typing import Any
+
 import yaml
 from dakara_base.exceptions import DakaraError
 
 
-def get_yaml_file_content(file_path, key=None):
+def get_yaml_file_content(file_path: Path, key: str | None = None) -> Any:
     """Load content of the given YAML file.
 
     Args:

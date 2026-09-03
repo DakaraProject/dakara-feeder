@@ -1,14 +1,18 @@
 """Song class to extract data from media file."""
 
 import logging
+from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Type
 
-from dakara_feeder.metadata import MediaParseError, NullMetadataParser
+from dakara_feeder.directory import SongPaths
+from dakara_feeder.metadata import MediaParseError, MetadataParser, NullMetadataParser
 from dakara_feeder.subtitle.parsing import Pysubs2SubtitleParser, SubtitleParseError
 
 logger = logging.getLogger(__name__)
 
 
+@dataclass
 class BaseSong:
     """Class describing a song.
 
@@ -86,26 +90,25 @@ class BaseSong:
             containing metadata of the video file.
     """
 
-    def __init__(self, base_directory, paths, metadata_parser_class):
-        self.base_directory = base_directory
-        self.video_path = paths.video
-        self.audio_path = paths.audio
-        self.subtitle_path = paths.subtitle
-        self.others_path = paths.others
-        self.metadata = NullMetadataParser.parse(self.video_path)
-        self.metadata_class = metadata_parser_class
+    base_directory: Path
+    paths: SongPaths
+    metadata_class: Type[MetadataParser]
+    metadata: MetadataParser = field(init=False)
 
-    def parse_metadata(self):
+    def __post_init__(self) -> None:
+        self.metadata = NullMetadataParser.parse(self.paths.video)
+
+    def parse_metadata(self) -> None:
         """Use the requested metadata parser to parse video file."""
         try:
             self.metadata = self.metadata_class.parse(
-                self.base_directory / self.video_path
+                self.base_directory / self.paths.video
             )
 
         except MediaParseError as error:
             logger.error("Cannot parse metadata: {}".format(error))
 
-    def pre_process(self):
+    def pre_process(self) -> None:
         """Process preparative actions.
 
         This method should be overriden. By default, it does not do anything.
@@ -113,9 +116,8 @@ class BaseSong:
         This method is called at the beginning of `get_representation` and can
         be used to cache data in the instance.
         """
-        pass
 
-    def post_process(self, representation):
+    def post_process(self, representation: dict) -> None:
         """Process final actions.
 
         This method should be overriden. By default, it does not do anything.
@@ -129,7 +131,7 @@ class BaseSong:
         """
         pass
 
-    def get_title(self):
+    def get_title(self) -> str:
         """Get the title.
 
         This method should be overriden. By default it returns the video file
@@ -138,9 +140,9 @@ class BaseSong:
         Returns:
             str: Title of the song.
         """
-        return self.video_path.stem
+        return self.paths.video.stem
 
-    def get_duration(self):
+    def get_duration(self) -> float:
         """Get the duration.
 
         This method may be overriden. By default it returns the duration of the
@@ -152,19 +154,19 @@ class BaseSong:
         """
         return self.metadata.get_duration().total_seconds()
 
-    def get_instrumental_file(self):
+    def get_instrumental_file(self) -> str | None:
         """Get the path to the instrumental file, if any.
 
         Returns:
             str: Name of the extra audio file siding with the video
             file. `None` otherwise.
         """
-        if self.audio_path:
-            return self.audio_path.name
+        if self.paths.audio:
+            return self.paths.audio.name
 
         return None
 
-    def get_instrumental_track(self):
+    def get_instrumental_track(self) -> int | None:
         """Get index of the instrumental track, if any.
 
         Returns:
@@ -176,7 +178,7 @@ class BaseSong:
 
         return None
 
-    def get_artists(self):
+    def get_artists(self) -> list[dict]:
         """Get the list of artists.
 
         This method should be overriden. By default it returns an empty list.
@@ -189,7 +191,7 @@ class BaseSong:
         """
         return []
 
-    def get_works(self):
+    def get_works(self) -> list[dict]:
         """Get the list of work links.
 
         This method should be overriden. By default it returns an empty list.
@@ -239,7 +241,7 @@ class BaseSong:
         """
         return []
 
-    def get_tags(self):
+    def get_tags(self) -> list[dict]:
         """Get the list of tags.
 
         This method should be overriden. By default it returns an empty list.
@@ -255,7 +257,7 @@ class BaseSong:
         """
         return []
 
-    def get_version(self):
+    def get_version(self) -> str:
         """Get the version.
 
         This method should be overriden. By default it returns an empty string.
@@ -265,7 +267,7 @@ class BaseSong:
         """
         return ""
 
-    def get_detail(self):
+    def get_detail(self) -> str:
         """Get extra datail of the song.
 
         This method should be overriden. By default it returns an empty string.
@@ -275,7 +277,7 @@ class BaseSong:
         """
         return ""
 
-    def get_detail_video(self):
+    def get_detail_video(self) -> str:
         """Get extra datail of the video.
 
         This method should be overriden. By default it returns an empty string.
@@ -285,7 +287,7 @@ class BaseSong:
         """
         return ""
 
-    def get_lyrics(self):
+    def get_lyrics(self) -> str:
         """Get the lyrics.
 
         This method may be overriden. By default it returns a string containing
@@ -302,19 +304,19 @@ class BaseSong:
         Returns:
             str: Lyrics on the song.
         """
-        if not self.subtitle_path:
+        if not self.paths.subtitle:
             return ""
 
         try:
             parser = Pysubs2SubtitleParser.parse(
-                self.base_directory / self.subtitle_path
+                self.base_directory / self.paths.subtitle
             )
             return parser.get_lyrics()
         except SubtitleParseError as error:
             logger.error("Lyrics not parsed: {}".format(error))
             return ""
 
-    def get_representation(self):
+    def get_representation(self) -> dict:
         """Get the simple representation of the song.
 
         Returns:
@@ -324,8 +326,8 @@ class BaseSong:
         self.pre_process()
         representation = {
             "title": self.get_title(),
-            "filename": str(self.video_path.name),
-            "directory": get_clean_directory(self.video_path.parent),
+            "filename": str(self.paths.video.name),
+            "directory": get_clean_directory(self.paths.video.parent),
             "duration": self.get_duration(),
             "instrumental_file": self.get_instrumental_file(),
             "instrumental_track": self.get_instrumental_track(),
@@ -342,7 +344,7 @@ class BaseSong:
         return representation
 
 
-def get_clean_directory(path):
+def get_clean_directory(path: Path) -> str:
     """Return an empty string if the provided path is ".".
 
     Args:

@@ -2,7 +2,7 @@
 
 import logging
 import sys
-from argparse import ArgumentParser
+from argparse import ArgumentParser, Namespace
 from pathlib import Path
 
 from dakara_base.config import (
@@ -42,7 +42,7 @@ handle_config_incomplete = generate_exception_handler(
 )
 
 
-def get_parser():
+def get_parser() -> ArgumentParser:
     """Get the parser.
 
     Returns:
@@ -176,7 +176,7 @@ def get_parser():
     return parser
 
 
-def create_config(args):
+def create_config(args: Namespace) -> None:
     """Create a new config file.
 
     Args:
@@ -188,7 +188,7 @@ def create_config(args):
     logger.info("Please edit this file")
 
 
-def feed_songs(args):
+def feed_songs(args: Namespace) -> None:
     """Feed songs.
 
     Args:
@@ -213,7 +213,7 @@ def feed_songs(args):
     feeder.feed()
 
 
-def feed_works(args):
+def feed_works(args: Namespace) -> None:
     """Feed works.
 
     Args:
@@ -241,7 +241,7 @@ def feed_works(args):
     feeder.feed()
 
 
-def feed_tags(args):
+def feed_tags(args: Namespace) -> None:
     """Feed tags.
 
     Args:
@@ -264,7 +264,7 @@ def feed_tags(args):
     feeder.feed()
 
 
-def feed_work_types(args):
+def feed_work_types(args: Namespace) -> None:
     """Feed work types.
 
     Args:
@@ -290,7 +290,7 @@ def feed_work_types(args):
     feeder.feed()
 
 
-def main():
+def main() -> None:
     """Main command."""
     parser = get_parser()
     args = parser.parse_args()
