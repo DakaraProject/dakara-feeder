@@ -7,7 +7,15 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from datetime import timedelta
 from pathlib import Path
-from typing import Any, Self, Type
+from typing import Any, Type
+
+if sys.version_info >= (3, 11):
+    from typing import Self
+
+else:
+    from typing import Any
+
+    Self = Any  # type: ignore
 
 from dakara_base.exceptions import DakaraError
 from pymediainfo import MediaInfo
