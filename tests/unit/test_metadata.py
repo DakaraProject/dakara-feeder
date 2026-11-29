@@ -1,8 +1,9 @@
 from datetime import timedelta
 from pathlib import Path
 from unittest import TestCase
-from unittest.mock import ANY, patch
+from unittest.mock import patch
 
+from pyffmpeg import Error
 from pymediainfo import MediaInfo
 
 from dakara_feeder.metadata import (
@@ -95,23 +96,23 @@ class MediainfoMetadataParserTestCase(TestCase):
 class FFProbeMetadataParserTestCase(TestCase):
     """Test the FFProbe metadata parser."""
 
-    @patch("dakara_feeder.metadata.subprocess.run", autospec=True)
-    def test_available(self, mocked_run):
+    @patch("dakara_feeder.metadata.probe", autospec=True)
+    def test_available(self, mocked_probe):
         """Test when the parser is available."""
+        # prepare the mock
+        mocked_probe.side_effect = Error("error")
+
         # call the method
         result = FFProbeMetadataParser.is_available()
 
         # assert the result
         self.assertTrue(result)
 
-        # assert the call
-        mocked_run.assert_called_with(["ffprobe", "-version"], stdout=ANY, stderr=ANY)
-
-    @patch("dakara_feeder.metadata.subprocess.run", autospec=True)
-    def test_not_available(self, mocked_run):
+    @patch("dakara_feeder.metadata.probe", autospec=True)
+    def test_not_available(self, mocked_probe):
         """Test when the parser is not available."""
         # prepare the mock
-        mocked_run.side_effect = FileNotFoundError()
+        mocked_probe.side_effect = FileNotFoundError()
 
         # call the method
         result = FFProbeMetadataParser.is_available()
