@@ -30,6 +30,10 @@
 
 ## Unreleased
 
+### Removed
+
+- Dropped Python 3.10.
+
 ## 1.10.0 - 2026-08-13
 
 ### Changed
