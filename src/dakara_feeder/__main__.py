@@ -200,7 +200,7 @@ def feed_songs(args: Namespace) -> None:
     with handle_config_not_found():
         create_logger()
         config = Config(CONFIG_PREFIX)
-        config.load_file(directories.user_config_path / CONFIG_FILE)
+        config.load_file(CONFIG_FILE)
         config.check_mandatory_keys(["kara_folder", "server"])
         config.set_debug(args.debug)
         set_loglevel(config)
@@ -225,7 +225,7 @@ def feed_works(args: Namespace) -> None:
     with handle_config_not_found():
         create_logger()
         config = Config(CONFIG_PREFIX)
-        config.load_file(directories.user_config_path / CONFIG_FILE)
+        config.load_file(CONFIG_FILE)
         config.check_mandatory_keys(["server"])
         config.set_debug(args.debug)
         set_loglevel(config)
@@ -253,7 +253,7 @@ def feed_tags(args: Namespace) -> None:
     with handle_config_not_found():
         create_logger()
         config = Config(CONFIG_PREFIX)
-        config.load_file(directories.user_config_path / CONFIG_FILE)
+        config.load_file(CONFIG_FILE)
         config.check_mandatory_keys(["server"])
         config.set_debug(args.debug)
         set_loglevel(config)
@@ -276,7 +276,7 @@ def feed_work_types(args: Namespace) -> None:
     with handle_config_not_found():
         create_logger()
         config = Config(CONFIG_PREFIX)
-        config.load_file(directories.user_config_path / CONFIG_FILE)
+        config.load_file(CONFIG_FILE)
         config.check_mandatory_keys(["server"])
         config.set_debug(args.debug)
         set_loglevel(config)
