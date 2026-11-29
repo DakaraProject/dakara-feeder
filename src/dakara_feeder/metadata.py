@@ -195,7 +195,9 @@ class FFProbeMetadataParser(MetadataParser):
     def is_available() -> bool:
         try:
             probe(os.devnull)
-            return True
+
+            # unreachable
+            assert False  # noqa: B011
 
         except Error:
             return True
