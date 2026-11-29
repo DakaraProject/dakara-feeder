@@ -1,19 +1,10 @@
 """Parse subtitle file to extract lyrics."""
 
 import re
-import sys
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from pathlib import Path
-from typing import ClassVar
-
-if sys.version_info >= (3, 11):
-    from typing import Self
-
-else:
-    from typing import Any
-
-    Self = Any  # type: ignore
+from typing import ClassVar, Self
 
 from dakara_base.exceptions import DakaraError
 from pysubs2 import SSAFile, formats, load

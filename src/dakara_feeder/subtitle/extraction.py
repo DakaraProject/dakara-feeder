@@ -2,19 +2,11 @@
 
 import logging
 import subprocess
-import sys
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from pathlib import Path
 from tempfile import TemporaryDirectory
-
-if sys.version_info >= (3, 11):
-    from typing import Self
-
-else:
-    from typing import Any
-
-    Self = Any  # type: ignore
+from typing import Self
 
 from dakara_base.exceptions import DakaraError
 
