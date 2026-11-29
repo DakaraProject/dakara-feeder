@@ -1,19 +1,22 @@
 """Open YAML files safely."""
 
+from pathlib import Path
+from typing import Any
+
 import yaml
 from dakara_base.exceptions import DakaraError
 
 
-def get_yaml_file_content(file_path, key=None):
+def get_yaml_file_content(file_path: Path, key: str | None = None) -> Any:
     """Load content of the given YAML file.
 
     Args:
-        file_path (pathlib.Path): Path to the YAML file.
-        key (str): If given, only this key of the YAML file will be given. If
+        file_path: Path to the YAML file.
+        key: If given, only this key of the YAML file will be given. If
             the key does not exist, raise an YamlContentInvalidError error.
 
     Returns:
-        dict: Content of the YAML file.
+        Content of the YAML file.
 
     Raises:
         YamlFileNotFoundError: If the YAML file cannot be found.

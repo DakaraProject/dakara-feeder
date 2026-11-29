@@ -1,14 +1,18 @@
 """Song class to extract data from media file."""
 
 import logging
+from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Type
 
-from dakara_feeder.metadata import MediaParseError, NullMetadataParser
+from dakara_feeder.directory import SongPaths
+from dakara_feeder.metadata import MediaParseError, MetadataParser, NullMetadataParser
 from dakara_feeder.subtitle.parsing import Pysubs2SubtitleParser, SubtitleParseError
 
 logger = logging.getLogger(__name__)
 
 
+@dataclass
 class BaseSong:
     """Class describing a song.
 
@@ -64,48 +68,37 @@ class BaseSong:
     `metadata` attribute will contain a
     `dakara_feeder.metadata.NullMetadataParser` that always return null
     values (e.g. 0 seconds duration).
-
-    Args:
-        base_directory (pathlib.Path): Path to the scanned directory.
-        paths (directory_lister.SongPaths): Paths of the song file.
-        metadata_parser_class (type): Class of the metadata parser.
-
-    Attributes:
-        metadata_class (type): Class of the metadata parser to use.
-            Default to `dakara_feeder.metadata.FFProbeMetadataParser`.
-        base_directory (pathlib.Path): Path to the scanned directory.
-        video_path (pathlib.Path): Path to the song file, relative to the base
-            directory.
-        audio_path (pathlib.Path): Path to the audio file, relative to the base
-            directory.
-        sublitle_path (pathlib.Path): Path to the subtitle file, relative to the
-            base directory.
-        others_path (list of pathlib.Path): List of paths to the other files,
-            relative to the base directory.
-        metadata (dakara_feeder.metadata.MetadataParser): Object for
-            containing metadata of the video file.
     """
 
-    def __init__(self, base_directory, paths, metadata_parser_class):
-        self.base_directory = base_directory
-        self.video_path = paths.video
-        self.audio_path = paths.audio
-        self.subtitle_path = paths.subtitle
-        self.others_path = paths.others
-        self.metadata = NullMetadataParser.parse(self.video_path)
-        self.metadata_class = metadata_parser_class
+    base_directory: Path
+    """Path to the scanned directory."""
 
-    def parse_metadata(self):
+    paths: SongPaths
+    """Paths of the song file, containing the path to the video file, to the
+    audio file (if any), to the subtitle file (if any), and to the other files
+    with the same name (if any). All paths are relative to the base directory.
+    """
+
+    metadata_class: Type[MetadataParser]
+    """Class of the metadata parser."""
+
+    metadata: MetadataParser = field(init=False)
+    """Object for containing metadata of the video file."""
+
+    def __post_init__(self) -> None:
+        self.metadata = NullMetadataParser.parse(self.paths.video)
+
+    def parse_metadata(self) -> None:
         """Use the requested metadata parser to parse video file."""
         try:
             self.metadata = self.metadata_class.parse(
-                self.base_directory / self.video_path
+                self.base_directory / self.paths.video
             )
 
         except MediaParseError as error:
             logger.error("Cannot parse metadata: {}".format(error))
 
-    def pre_process(self):
+    def pre_process(self) -> None:
         """Process preparative actions.
 
         This method should be overriden. By default, it does not do anything.
@@ -113,9 +106,8 @@ class BaseSong:
         This method is called at the beginning of `get_representation` and can
         be used to cache data in the instance.
         """
-        pass
 
-    def post_process(self, representation):
+    def post_process(self, representation: dict) -> None:
         """Process final actions.
 
         This method should be overriden. By default, it does not do anything.
@@ -124,23 +116,23 @@ class BaseSong:
         used to modify the representation.
 
         Args:
-            representation (dict): JSON-compiliant structure representing the
+            representation: JSON-compiliant structure representing the
                 song.
         """
         pass
 
-    def get_title(self):
+    def get_title(self) -> str:
         """Get the title.
 
         This method should be overriden. By default it returns the video file
         name without extension.
 
         Returns:
-            str: Title of the song.
+            Title of the song.
         """
-        return self.video_path.stem
+        return self.paths.video.stem
 
-    def get_duration(self):
+    def get_duration(self) -> float:
         """Get the duration.
 
         This method may be overriden. By default it returns the duration of the
@@ -148,27 +140,27 @@ class BaseSong:
 
 
         Returns:
-            float: Duration of the song in seconds.
+            Duration of the song in seconds.
         """
         return self.metadata.get_duration().total_seconds()
 
-    def get_instrumental_file(self):
+    def get_instrumental_file(self) -> str | None:
         """Get the path to the instrumental file, if any.
 
         Returns:
-            str: Name of the extra audio file siding with the video
-            file. `None` otherwise.
+            Name of the extra audio file siding with the video file. `None`
+            otherwise.
         """
-        if self.audio_path:
-            return self.audio_path.name
+        if self.paths.audio:
+            return self.paths.audio.name
 
         return None
 
-    def get_instrumental_track(self):
+    def get_instrumental_track(self) -> int | None:
         """Get index of the instrumental track, if any.
 
         Returns:
-            int: Index of the second audio track (i.e. 1) if the video file has more
+            Index of the second audio track (i.e. 1) if the video file has more
             than 2 audio tracks. `None` otherwise.
         """
         if self.metadata.get_audio_tracks_count() >= 2:
@@ -176,27 +168,31 @@ class BaseSong:
 
         return None
 
-    def get_artists(self):
+    def get_artists(self) -> list[dict[str, str]]:
         """Get the list of artists.
 
         This method should be overriden. By default it returns an empty list.
 
         Returns:
-            list of dict: List of representations of artists. An artist is a
-            dictionary containing only one key:
+            List of representations of artists. An artist is a dictionary
+            containing only one key:
 
             - name (str): The name of the artist.
         """
         return []
 
-    def get_works(self):
+    def get_works(
+        self,
+    ) -> list[
+        dict[str, str | int | dict[str, str | dict[str, str] | list[dict[str, str]]]]
+    ]:
         """Get the list of work links.
 
         This method should be overriden. By default it returns an empty list.
 
         Returns:
-            list of dict: List of representations of work links. A work link is
-            a dictionary containing the following keys:
+            list of List of representations of work links. A work link is a
+            dictionary containing the following keys:
 
             - link_type (str): Type of link between the song and the work.
                 Can be either:
@@ -239,13 +235,13 @@ class BaseSong:
         """
         return []
 
-    def get_tags(self):
+    def get_tags(self) -> list[dict[str, str | int | bool]]:
         """Get the list of tags.
 
         This method should be overriden. By default it returns an empty list.
 
         Returns:
-            list of dict: List of representations of tags. A tag is a ditionary
+            list of List of representations of tags. A tag is a ditionary
             containing the following keys:
 
             - name (str): Name of the tag;
@@ -255,37 +251,37 @@ class BaseSong:
         """
         return []
 
-    def get_version(self):
+    def get_version(self) -> str:
         """Get the version.
 
         This method should be overriden. By default it returns an empty string.
 
         Returns:
-            str: Version of the song.
+            Version of the song.
         """
         return ""
 
-    def get_detail(self):
+    def get_detail(self) -> str:
         """Get extra datail of the song.
 
         This method should be overriden. By default it returns an empty string.
 
         Returns:
-            str: Detail about the song.
+            Detail about the song.
         """
         return ""
 
-    def get_detail_video(self):
+    def get_detail_video(self) -> str:
         """Get extra datail of the video.
 
         This method should be overriden. By default it returns an empty string.
 
         Returns:
-            str: Detail about the video.
+            Detail about the video.
         """
         return ""
 
-    def get_lyrics(self):
+    def get_lyrics(self) -> str:
         """Get the lyrics.
 
         This method may be overriden. By default it returns a string containing
@@ -300,32 +296,32 @@ class BaseSong:
             SSA).
 
         Returns:
-            str: Lyrics on the song.
+            Lyrics on the song.
         """
-        if not self.subtitle_path:
+        if not self.paths.subtitle:
             return ""
 
         try:
             parser = Pysubs2SubtitleParser.parse(
-                self.base_directory / self.subtitle_path
+                self.base_directory / self.paths.subtitle
             )
             return parser.get_lyrics()
         except SubtitleParseError as error:
             logger.error("Lyrics not parsed: {}".format(error))
             return ""
 
-    def get_representation(self):
+    def get_representation(self) -> dict:
         """Get the simple representation of the song.
 
         Returns:
-            dict: JSON-compiliant structure representing the song.
+            JSON-compiliant structure representing the song.
         """
         self.parse_metadata()
         self.pre_process()
         representation = {
             "title": self.get_title(),
-            "filename": str(self.video_path.name),
-            "directory": get_clean_directory(self.video_path.parent),
+            "filename": str(self.paths.video.name),
+            "directory": get_clean_directory(self.paths.video.parent),
             "duration": self.get_duration(),
             "instrumental_file": self.get_instrumental_file(),
             "instrumental_track": self.get_instrumental_track(),
@@ -342,14 +338,14 @@ class BaseSong:
         return representation
 
 
-def get_clean_directory(path):
+def get_clean_directory(path: Path) -> str:
     """Return an empty string if the provided path is ".".
 
     Args:
-        path (pathlib.Path): Path to clean.
+        path: Path to clean.
 
     Returns:
-        str: String of the path. Empty string if the path is ".".
+        String of the path. Empty string if the path is ".".
     """
     if path == Path("."):
         return ""

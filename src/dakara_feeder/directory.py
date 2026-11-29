@@ -2,7 +2,10 @@
 
 import logging
 import mimetypes
+from dataclasses import dataclass, field
 from itertools import groupby
+from pathlib import Path
+from typing import Iterable
 
 import filetype
 
@@ -12,15 +15,14 @@ from dakara_feeder.subtitle.parsing import is_subtitle
 logger = logging.getLogger(__name__)
 
 
-def list_directory(path):
+def list_directory(path: Path) -> "list[SongPaths]":
     """List song files in given directory recursively.
 
     Args:
-        path (pathlib.Path): Path of directory to scan.
+        path: Path of directory to scan.
 
     Returns:
-        list of SongPaths: Paths of the files for each song. Paths are relative
-        to the given path.
+        Paths of the files for each song. Paths are relative to the given path.
     """
     logger.debug("Listing '%s'", path)
     files_list = [p.relative_to(path) for p in path.rglob("*") if p.is_file()]
@@ -38,24 +40,26 @@ def list_directory(path):
     return listing
 
 
-def get_path_without_extension(path):
+def get_path_without_extension(path: Path) -> Path:
     """Remove extension from file path.
 
     Args:
-        path (pathlib.Path): Path to a file.
+        path: Path to a file.
 
     Returns:
-        pathlib.Path: Path to the file without the extension.
+        Path to the file without the extension.
 
     Example:
 
-    >>> get_path_without_extension(Path("directory/file0.mkv"))
-    ... Path('directory/file0')
+    >>> get_path_without_extension(Path("directory/file0.mkv")).as_posix()
+    'directory/file0'
+
+    Note that the type of path depends on the platform.
     """
     return path.parent / path.stem
 
 
-def get_main_type(file):
+def get_main_type(file: Path) -> str | None:
     """Get the type of a given file.
 
     First try a manual detection on expected extensions, as this is required
@@ -65,10 +69,10 @@ def get_main_type(file):
     the magic numbers in the file.
 
     Args:
-        file (pathlib.Path): Absolute path to the file to extract the type.
+        file: Absolute path to the file to extract the type.
 
     Returns
-        str: Type if it can be extracted, `None` otherwise.
+        Type if it can be extracted, `None` otherwise.
     """
     # manual detection of video files
     if is_video(file):
@@ -98,18 +102,18 @@ def get_main_type(file):
     return maintype
 
 
-def get_mimetype_by_magic_number(file):
+def get_mimetype_by_magic_number(file: Path) -> str | None:
     """Return the MIME type of a file based on its magic number.
 
     This strategy is more costly and should be used as a second option.
 
     Args:
-        file (pathlib.Path): Absolute path to the file to extract the MIME type.
+        file: Absolute path to the file to extract the MIME type.
 
     Returns
-        str: MIME type. `None` if teh MIME type cannot be identified.
+        MIME type. `None` if teh MIME type cannot be identified.
     """
-    instance = filetype.guess(str(file))
+    instance = filetype.guess(file)
 
     if instance:
         return instance.mime
@@ -117,29 +121,29 @@ def get_mimetype_by_magic_number(file):
     return None
 
 
-def get_mimetype_by_extension(file):
+def get_mimetype_by_extension(file: Path) -> str | None:
     """Return the MIME type of a file based on its extension.
 
     Args:
-        file (pathlib.Path): Absolute path to the file to extract the MIME type.
+        file: Absolute path to the file to extract the MIME type.
 
     Returns
-        str: MIME type. `None` if the MIME type cannot be identified.
+        MIME type. `None` if the MIME type cannot be identified.
     """
     # TODO Use `guess_type_file` from Python 3.13
     mimetype, _ = mimetypes.guess_type(file, strict=False)
     return mimetype
 
 
-def group_by_type(files, path):
+def group_by_type(files: Iterable[Path], path: Path) -> "list[SongPaths]":
     """Group files by extension.
 
     Args:
-        files (list of pathlib.Path): List of relative path to the files to group.
-        path (pathlib.Path): Path of directory to scan.
+        files: List of relative path to the files to group.
+        path: Path of directory to scan.
 
     Returns:
-        list of SongPaths: Paths of the files for each song.
+        Paths of the files for each song.
     """
     # sort files by their extension
     videos = []
@@ -189,29 +193,18 @@ def group_by_type(files, path):
     ]
 
 
+@dataclass
 class SongPaths:
-    """Paths of files related to a song.
+    """Paths of files related to a song."""
 
-    Attributes:
-        video (pathlib.Path): Path to the video file.
-        audio (pathlib.Path): Path to the audio file.
-        subtitle (pathlib.Path): Path to the subtitle file.
-        others (list of pathlib.Path): Paths of other files.
-    """
+    video: Path
+    """Path to the video file."""
 
-    def __init__(self, video, audio=None, subtitle=None, others=None):
-        self.video = video
-        self.audio = audio
-        self.subtitle = subtitle
-        self.others = [] if others is None else others
+    audio: Path | None = None
+    """Path to the audio file."""
 
-    def __eq__(self, other):
-        return self.__hash__() == other.__hash__()
+    subtitle: Path | None = None
+    """Path to the subtitle file."""
 
-    def __hash__(self):
-        return hash(str(self))
-
-    def __repr__(self):
-        return "video: {}, audio: {}, subtitle: {}, others: {}".format(
-            self.video, self.audio, self.subtitle, self.others
-        )
+    others: list[Path] | None = field(default_factory=list)
+    """Paths of other files."""

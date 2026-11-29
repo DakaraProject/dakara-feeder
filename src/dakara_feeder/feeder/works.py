@@ -1,7 +1,11 @@
 """Feeder for works."""
 
 import logging
+from dataclasses import InitVar, dataclass, field
+from pathlib import Path
+from typing import Callable
 
+from dakara_base.config import Config
 from dakara_base.exceptions import DakaraError
 from dakara_base.progress_bar import null_bar, progress_bar
 
@@ -14,42 +18,48 @@ logger = logging.getLogger(__name__)
 
 
 WORKS_PER_CHUNK = 100
+"""Number of works to send to server in one chunck."""
 
 
+@dataclass
 class WorksFeeder:
-    """Class to feed the Dakara server database with works.
+    """Class to feed the Dakara server database with works."""
 
-    Args:
-        config (dict): Dictionary of config.
-        works_file_path (pathlib.Path): Path to the JSON file containing works.
-        update_only (bool): If `True`, will not create works that do not exist on
-            the server.
-        progress (bool): If `True`, a progress bar is displayed during long tasks.
+    config: InitVar[Config | dict]
+    """Dictionary of config."""
 
-    Attributes:
-        http_client (web_client.HTTPClientDakara): Client for the Dakara server.
-        bar (function): Progress bar to use.
-        works_file_path (pathlib.Path): Path to the JSON file containing works.
-        update_only (bool): If `True`, will not create works that do not exist on
-            the server.
-    """
+    works_file_path: Path
+    """Path to the JSON file containing works."""
 
-    def __init__(self, config, works_file_path, update_only=False, progress=True):
+    update_only: bool = False
+    """If `True`, will not create works that do not exist on the server."""
+
+    progress: InitVar[bool] = True
+    """If `True`, a progress bar is displayed during long tasks."""
+
+    http_client: HTTPClientDakara = field(init=False)
+    """Client for the Dakara server."""
+
+    bar: Callable = field(init=False)
+    """Progress bar to use."""
+
+    works_per_chunk: int = field(init=False)
+    """Number of works per chunk to send to server when creating works."""
+
+    def __post_init__(self, config, progress) -> None:
         # create objects
         self.http_client = HTTPClientDakara(config["server"], endpoint_prefix="api")
         self.bar = progress_bar if progress else null_bar
-        self.works_file_path = works_file_path
-        self.update_only = update_only
         self.works_per_chunk = config["server"].get("works_per_chunk", WORKS_PER_CHUNK)
 
-    def load(self):
+    def load(self) -> None:
         """Execute side-effect initialization tasks."""
         # authenticate to server
         self.http_client.load()
         self.http_client.authenticate()
 
     @staticmethod
-    def stringify_work(work):
+    def stringify_work(work: dict) -> str:
         """Create a string version of a work.
 
         The string contains the title, the subtitle (replaced by an empty string
@@ -57,22 +67,22 @@ class WorksFeeder:
         lower case.
 
         Args:
-            work (dict): Work to stringiny, with the same structure accepted by
-                the server.
+            work: Work to stringiny, with the same structure accepted by the
+                server.
 
         Returns:
-            str: Stringified version of the work.
+            Stringified version of the work.
         """
         return "-".join(
             [work["title"], work.get("subtitle", ""), work["work_type"]["query_name"]]
         ).lower()
 
-    def check(self, works_by_type):
+    def check(self, works_by_type: dict) -> None:
         """Check works format.
 
         Args:
-            works_by_type (dict): Key is work type, value is list of
-                representation of works.
+            works_by_type: Key is work type, value is list of representation of
+                works.
 
         Raises:
             WorksInvalidError: If works of a work type are not stored in a
@@ -114,7 +124,7 @@ class WorksFeeder:
                                 )
                             )
 
-    def feed(self):
+    def feed(self) -> None:
         """Execute the feeding action."""
         # get list of works on the server
         old_works = self.http_client.retrieve_works()

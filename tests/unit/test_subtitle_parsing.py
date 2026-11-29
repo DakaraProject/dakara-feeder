@@ -94,7 +94,7 @@ class Pysubs2SubtitleParserTestCase(TestCase):
         ):
             Pysubs2SubtitleParser.parse(Path("nowhere"))
 
-    @patch("dakara_feeder.subtitle.parsing.pysubs2.load", autospec=True)
+    @patch("dakara_feeder.subtitle.parsing.load", autospec=True)
     def test_parse_error(self, mocked_load):
         """Test when the ass file to parse is invalid."""
         # prepare the mock
@@ -106,7 +106,7 @@ class Pysubs2SubtitleParserTestCase(TestCase):
         ):
             Pysubs2SubtitleParser.parse(Path("nowhere"))
 
-    @patch("dakara_feeder.subtitle.parsing.pysubs2.SSAFile.from_string", autospec=True)
+    @patch("dakara_feeder.subtitle.parsing.SSAFile.from_string", autospec=True)
     def test_parse_string_error(self, mocked_from_string):
         """Test when the ass stream to parse is invalid."""
         # prepare the mock

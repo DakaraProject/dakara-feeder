@@ -1,63 +1,80 @@
 """Feeder for songs."""
 
 import logging
+from dataclasses import InitVar, dataclass, field
 from pathlib import Path
+from typing import Callable, Type
 
+from dakara_base.config import Config
 from dakara_base.exceptions import DakaraError
 from dakara_base.progress_bar import null_bar, progress_bar
 
 from dakara_feeder.customization import get_custom_song
 from dakara_feeder.difference import generate_diff, match_similar
 from dakara_feeder.directory import list_directory
-from dakara_feeder.metadata import get_parser_class
+from dakara_feeder.metadata import MetadataParser, get_parser_class
 from dakara_feeder.similarity import calculate_file_path_similarity
 from dakara_feeder.song import BaseSong
 from dakara_feeder.utils import divide_chunks
 from dakara_feeder.web_client import HTTPClientDakara
 
+SONGS_PER_CHUNK = 100
+"""Number of songs to send to server in one chunck."""
+
 logger = logging.getLogger(__name__)
 
 
-SONGS_PER_CHUNK = 100
-
-
+@dataclass
 class SongsFeeder:
-    """Class to feed the Dakara server database with songs.
+    """Class to feed the Dakara server database with songs."""
 
-    Args:
-        config (dict): Dictionary of config.
-        force_update (bool): If `True`, the feeder will re-parse and re-upload
-            songs that do not seem to have changed.
-        prune (bool): If `True`, artists and works without songs are deleted at
-            the end.
-        progress (bool): If `True`, a progress bar is displayed during long tasks.
+    config: InitVar[Config | dict]
+    """Dictionary of config."""
 
-    Attributes:
-        http_client (web_client.HTTPClientDakara): Client for the Dakara server.
-        kara_folder_path (pathlib.Path): Path to the scanned folder containing
-            karaoke files.
-        songs_per_chunk (int): Number of songs per chunk to send to server when
-            creating songs.
-        bar (function): Progress bar to use.
-        song_class_module_name (str): Module name of the custom song class to
-            use.
-        song_class (type): Custom song class to use. Must be a subclass of
-            `dakara_feeder.song.BaseSong`.
+    force_update: bool = False
+    """If `True`, the feeder will re-parse and re-upload songs that do not seem
+    to have changed.
     """
 
-    def __init__(self, config, force_update=False, prune=True, progress=True):
+    prune: bool = True
+    """If `True`, artists and works without songs are deleted at the end."""
+
+    progress: InitVar[bool] = True
+    """If `True`, a progress bar is displayed during long tasks."""
+
+    http_client: HTTPClientDakara = field(init=False)
+    """Client for the Dakara server."""
+
+    kara_folder_path: Path = field(init=False)
+    """Path to the scanned folder containing karaoke files."""
+
+    songs_per_chunk: int = field(init=False)
+    """Number of songs per chunk to send to server when creating songs."""
+
+    bar: Callable = field(init=False)
+    """Progress bar to use."""
+
+    song_class_module_name: str = field(init=False)
+    """Module name of the custom song class to use."""
+
+    song_class: Type[BaseSong] = field(init=False, default=BaseSong)
+    """Custom song class to use. Must be a subclass of
+    `dakara_feeder.song.BaseSong`.
+    """
+
+    metadata_parser_class: Type[MetadataParser] = field(init=False)
+    """Class of the metadata parser to use."""
+
+    def __post_init__(self, config, progress=True) -> None:
         # create objects
         self.http_client = HTTPClientDakara(config["server"], endpoint_prefix="api")
         self.kara_folder_path = Path(config["kara_folder"])
-        self.force_update = force_update
-        self.prune = prune
         self.songs_per_chunk = config["server"].get("songs_per_chunk", SONGS_PER_CHUNK)
         self.bar = progress_bar if progress else null_bar
         self.song_class_module_name = config.get("custom_song_class")
-        self.song_class = BaseSong
         self.metadata_parser_class = get_parser_class(config.get("metadata_parser"))
 
-    def load(self):
+    def load(self) -> None:
         """Execute side-effect initialization tasks."""
         # select song class
         if self.song_class_module_name:
@@ -70,7 +87,7 @@ class SongsFeeder:
         self.http_client.load()
         self.http_client.authenticate()
 
-    def check_kara_folder_path(self):
+    def check_kara_folder_path(self) -> None:
         """Check the kara folder is valid.
 
         Raises:
@@ -81,7 +98,7 @@ class SongsFeeder:
                 "Karaoke folder '{}' does not exist".format(self.kara_folder_path)
             )
 
-    def feed(self):
+    def feed(self) -> None:
         """Execute the feeding action."""
         # get list of songs on the server
         old_songs = self.http_client.retrieve_songs()

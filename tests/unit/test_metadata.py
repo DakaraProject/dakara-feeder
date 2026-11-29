@@ -26,17 +26,17 @@ class NullMetadataParserTestCase(TestCase):
 
     def test_get_duration(self):
         """Test to get a dummy duration."""
-        parser = NullMetadataParser(Path("path/to/file"))
+        parser = NullMetadataParser()
         self.assertEqual(parser.get_duration(), timedelta(0))
 
     def test_get_audio_tracks_count(self):
         """Test to get a dummy audio tracks count."""
-        parser = NullMetadataParser(Path("path/to/file"))
+        parser = NullMetadataParser()
         self.assertEqual(parser.get_audio_tracks_count(), 0)
 
     def test_get_subtitle_tracks_count(self):
         """Test to get a dummy subtitle tracks count."""
-        parser = NullMetadataParser(Path("path/to/file"))
+        parser = NullMetadataParser()
         self.assertEqual(parser.get_subtitle_tracks_count(), 0)
 
 

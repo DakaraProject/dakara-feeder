@@ -2,117 +2,97 @@
 
 import re
 from abc import ABC, abstractmethod
+from dataclasses import dataclass
+from pathlib import Path
+from typing import ClassVar, Self
 
-import pysubs2
 from dakara_base.exceptions import DakaraError
+from pysubs2 import SSAFile, formats, load
 
 
-def is_subtitle(filename):
+def is_subtitle(filename: Path) -> bool:
     """Check if the provided file is a subtitle.
 
     Check the admissible file extensions for pysubs2.
 
     Args:
-        filename (pathlib.Path): Path of the file to check.
+        filename: Path of the file to check.
 
     Returns:
-        bool: `True` if the filename is a subtitle.
+        `True` if the filename is a subtitle.
     """
-    return filename.suffix in pysubs2.formats.FILE_EXTENSION_TO_FORMAT_IDENTIFIER
+    return filename.suffix in formats.FILE_EXTENSION_TO_FORMAT_IDENTIFIER
 
 
+@dataclass
 class SubtitleParser(ABC):
-    """Abstract class for subtitle parser.
-
-    Args:
-        content (anything): Object containing the lyrics. Can be a complete
-            object or the full text of the lyrics.
-    """
-
-    def __init__(self, content=None):
-        self.content = {} if content is None else content
+    """Abstract class for subtitle parser."""
 
     @classmethod
     @abstractmethod
-    def parse(cls, filepath):
+    def parse(cls, filepath: Path) -> Self:
         """Read a subtitle file and store the lyrics.
 
         Args:
-            filepath (pathlib.Path): Path of the file to extract lyrics from.
+            filepath: Path of the file to extract lyrics from.
 
         Returns:
-            SubtitleParser: Instance of the class for the given file.
+            Instance of the class for the given file.
         """
+        raise NotImplementedError
 
     @classmethod
     @abstractmethod
-    def parse_string(cls, filecontent):
+    def parse_string(cls, filecontent: str) -> Self:
         """Read a subtitle stream and store the lyrics.
 
         Args:
-            filecontent (str): Content of the file to extract lyrics from.
+            filecontent: Content of the file to extract lyrics from.
 
         Returns:
-            SubtitleParser: Instance of the class for the given content.
+            Instance of the class for the given content.
         """
+        raise NotImplementedError
 
     @abstractmethod
-    def get_lyrics(self):
+    def get_lyrics(self) -> str:
         """Extract lyrics.
 
         Returns:
-            str: Text of the lyrics.
+            Text of the lyrics.
         """
+        raise NotImplementedError
 
 
+@dataclass
 class TXTSubtitleParser(SubtitleParser):
     """Subtitle parser for plain txt files.
 
     Example:
 
-    >>> from Pathlib import path
+    >>> from pathlib import Path
     >>> file_path = Path("path/to/file")
-    >>> subtitle = TXTSubtitleParser.parse(file_path)
-    >>> subtitle.get_lyrics()
+    >>> subtitle = TXTSubtitleParser.parse(file_path)  # doctest: +SKIP
+    >>> subtitle.get_lyrics()  # doctest: +SKIP
     "Mary had a little lamb…"
-
-    Args:
-        content (text): Full text of the lyrics.
     """
 
+    content: str
+    """Extracted subtitle."""
+
     @classmethod
-    def parse(cls, filepath):
-        """Read a subtitle file and store the lyrics.
-
-        Args:
-            filepath (pathlib.Path): Path of the file to extract lyrics from.
-
-        Returns:
-            TXTSubtitleParser: Instance of the class for the given file.
-        """
+    def parse(cls, filepath: Path) -> Self:
         return cls(filepath.read_text())
 
     @classmethod
-    def parse_string(cls, filecontent):
-        """Read a subtitle stream and store the lyrics.
-
-        Args:
-            filecontent (str): Content of the file to extract lyrics from.
-
-        Returns:
-            TXTSubtitleParser: Instance of the class for the given content.
-        """
+    def parse_string(cls, filecontent: str) -> Self:
         return cls(filecontent)
 
-    def get_lyrics(self):
-        """Extract lyrics.
-
-        Returns:
-            str: Text of the lyrics.
-        """
+    def get_lyrics(self) -> str:
         return self.content
 
 
+@dataclass
 class Pysubs2SubtitleParser(SubtitleParser):
     """Subtitle parser for ASS, SSA and SRT files.
 
@@ -122,22 +102,14 @@ class Pysubs2SubtitleParser(SubtitleParser):
 
     It can be used with:
 
-    >>> from Pathlib import path
+    >>> from pathlib import Path
     >>> file_path = Path("path/to/file")
-    >>> subtitle = Pysubs2SubtitleParser.parse(file_path)
-    >>> subtitle.get_lyrics()
+    >>> subtitle = Pysubs2SubtitleParser.parse(file_path)  # doctest: +SKIP
+    >>> subtitle.get_lyrics()  # doctest: +SKIP
     "Mary had a little lamb…"
-
-    Attributes:
-        content (pysubs2.SSAFile): Parsed subtitle.
-        override_sequence (re.Pattern): Regex that matches any tag and any
-            drawing area.
-
-    Args:
-        content (pysubs2.SSAFile): Parsed subtitle.
     """
 
-    override_sequence = re.compile(
+    override_sequence: ClassVar[re.Pattern[str]] = re.compile(
         r"""
                 \{.*?\\p\d.*?\}     # look for drawing area start tag
                 .*?                 # select draw instructions
@@ -151,56 +123,60 @@ class Pysubs2SubtitleParser(SubtitleParser):
             """,
         re.UNICODE | re.VERBOSE,
     )
+    """Regex that matches any tag and any drawing area."""
+
+    content: SSAFile
+    """Parsed subtitle."""
 
     @classmethod
-    def parse(cls, filepath):
+    def parse(cls, filepath: Path) -> Self:
         """Read a subtitle file and store the lyrics.
 
         Args:
-            filepath (pathlib.Path): Path of the file to extract lyrics from.
+            filepath: Path of the file to extract lyrics from.
 
         Returns:
-            Pysubs2SubtitleParser: Instance of the class for the given file.
+            Instance of the class for the given file.
 
         Raises:
             SubtitleNotFoundError: If the subtitle file does not exist.
             SubtitleParseError: If the subtitle file cannot be parsed.
         """
         try:
-            return cls(pysubs2.load(filepath))
+            return cls(load(filepath))
 
         except FileNotFoundError as error:
             raise SubtitleNotFoundError(
                 "Subtitle file '{}' not found".format(filepath)
             ) from error
 
-        except Exception as error:
+        except BaseException as error:
             raise SubtitleParseError(
                 "Error when parsing subtitle file '{}': {}".format(filepath, error)
             ) from error
 
     @classmethod
-    def parse_string(cls, filecontent):
+    def parse_string(cls, filecontent: str) -> Self:
         """Read a subtitle stream and store the lyrics.
 
         Args:
-            filecontent (str): Content of the file to extract lyrics from.
+            filecontent: Content of the file to extract lyrics from.
 
         Returns:
-            Pysubs2SubtitleParser: Instance of the class for the given content.
+            Instance of the class for the given content.
 
         Raises:
             SubtitleParseError: If the subtitle stream cannot be parsed.
         """
         try:
-            return cls(pysubs2.SSAFile.from_string(filecontent))
+            return cls(SSAFile.from_string(filecontent))
 
-        except Exception as error:
+        except BaseException as error:
             raise SubtitleParseError(
                 "Error when parsing subtitle content: {}".format(error)
             ) from error
 
-    def get_lyrics(self):
+    def get_lyrics(self) -> str:
         """Gives the cleaned text of the Event block.
 
         The text is cleaned in two ways:
@@ -211,7 +187,7 @@ class Pysubs2SubtitleParser(SubtitleParser):
                 lines" in the file.
 
         Returns:
-            str: Cleaned lyrics.
+            Cleaned lyrics.
         """
         lyrics = []
 
@@ -226,7 +202,7 @@ class Pysubs2SubtitleParser(SubtitleParser):
                 continue
 
             # alter the cleaning regex
-            event.OVERRIDE_SEQUENCE = self.override_sequence
+            event.OVERRIDE_SEQUENCE = self.override_sequence  # type: ignore
 
             # clean the line
             line = event.plaintext.strip()

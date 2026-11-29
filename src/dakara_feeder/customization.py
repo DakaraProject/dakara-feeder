@@ -6,6 +6,8 @@ import logging
 import sys
 from contextlib import contextmanager
 from pathlib import Path
+from types import ModuleType
+from typing import Iterator, Type
 
 from dakara_base.exceptions import DakaraError
 
@@ -14,25 +16,30 @@ from dakara_feeder.song import BaseSong
 logger = logging.getLogger(__name__)
 
 
-def get_custom_song(string, default_class_name="Song"):
+def get_custom_song(
+    string: str, default_class_name: str | None = None
+) -> Type[BaseSong]:
     """Get the customized Song class.
 
     See also:
         `split_path_object` for the syntax of `string`.
 
     Args:
-        string (str): Either name of a module or path to a file, containing a
+        string: Either name of a module or path to a file, containing a
             subclass of `dakara_feeder.song.BaseSong`. If the name of the class
             is not provided, then fallback to `default_class_name`.
-        default_class_name (str): Default song class name to use.
+        default_class_name: Default song class name to use.
 
     Returns:
-        class: Customized Song class.
+        Customized Song class.
 
     Raises:
         InvalidObjectTypeError: If the designated object is not a class, or if
             it does not inherit from Song.
     """
+    if default_class_name is None:
+        default_class_name = "Song"
+
     # import a file or a module
     file_path, module_name = split_path_object(string)
     if file_path is not None:
@@ -79,27 +86,36 @@ def get_custom_song(string, default_class_name="Song"):
     return custom_class
 
 
-def split_path_object(string):
+def split_path_object(string: str) -> tuple[Path | None, str | None]:
     """Split string containnig a path and an object.
 
     The string is in the form `path::object`, each part is optional. The
     function splits the path from the object:
 
-    >>> split_path_object("path/to/file.py::my.object")
-    ... Path("path/to/file.py"), "my.object"
-    >>> split_path_object("path/to/file.py")
-    ... Path("path/to/file.py"), None
-    >>> split_path_object("my.object")
-    ... None, "my.object"
+    >>> file, obj = split_path_object("path/to/file.py::my.object")
+    >>> file.as_posix()
+    'path/to/file.py'
+    >>> obj
+    'my.object'
+    >>> file, obj = split_path_object("path/to/file.py")
+    >>> file.as_posix()
+    'path/to/file.py'
+    >>> obj
+    >>> file, obj = split_path_object("my.object")
+    >>> file
+    >>> obj
+    'my.object'
+
+    Note that the type of path depends on the platform.
 
     Args:
-        string (str): Path and object separated by `::`.
+        string: Path and object separated by `::`.
 
     Returns:
-        tuple: Contains:
+        Contains:
 
-        1. pathlib.Path: The path of the file;
-        2. str: The object name.
+        0. The path of the file;
+        1. The object name.
     """
     # if nothing is given
     if not string:
@@ -109,11 +125,8 @@ def split_path_object(string):
     if "::" in string:
         path, obj = string.split("::")
 
-        # if no object is provided
-        if not obj:
-            obj = None
-
-        return Path(path), obj
+        # if no object is provided, pass None
+        return Path(path), obj or None
 
     # only path given
     if ".py" in string:
@@ -124,14 +137,17 @@ def split_path_object(string):
 
 
 @contextmanager
-def dir_in_path(directory):
+def dir_in_path(directory: Path) -> Iterator[None]:
     """Temporarily add a directory to the top of the Python path.
 
     Python path is reseted to its initial state when leaving the context
     manager.
 
     Args:
-        directory (pathlib.Path): Directory to add.
+        directory: Directory to add.
+
+    Yields:
+        Nothing.
     """
     # get copy of system path
     old_path_list = sys.path.copy()
@@ -146,14 +162,14 @@ def dir_in_path(directory):
         sys.path = old_path_list
 
 
-def import_from_file(file_path):
+def import_from_file(file_path: Path) -> ModuleType:
     """Import a custom file as a module.
 
     Args:
-        file_path (pathlib.Path): Path to a Python file to import.
+        file_path: Path to a Python file to import.
 
     Returns:
-        type: Imported module.
+        Imported module.
 
     Raises:
         InvalidObjectModuleNameError: If the given module name cannot be found.
@@ -171,15 +187,15 @@ def import_from_file(file_path):
         ) from error
 
 
-def import_from_module(object_module_name):
+def import_from_module(object_module_name: str) -> ModuleType:
     """Import a custom object from a given module name.
 
     Args:
-        object_module_name (str): Python name of the custom object to import.
+        object_module_name: Python name of the custom object to import.
             It can designate a module, a class, a function or anything.
 
     Returns:
-        type: Imported object.
+        Imported object.
 
     Raises:
         InvalidObjectModuleNameError: If the given module name cannot be found.

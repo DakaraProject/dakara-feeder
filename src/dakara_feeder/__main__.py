@@ -2,7 +2,7 @@
 
 import logging
 import sys
-from argparse import ArgumentParser
+from argparse import ArgumentParser, Namespace
 from pathlib import Path
 
 from dakara_base.config import (
@@ -27,7 +27,10 @@ from dakara_feeder.feeder.works import WorksFeeder
 from dakara_feeder.version import __date__, __version__
 
 CONFIG_FILE = "feeder.yaml"
+"""Dakara feeder config file name."""
+
 CONFIG_PREFIX = "DAKARA"
+"""Dakara feeder config environment variables prefix."""
 
 
 logger = logging.getLogger(__name__)
@@ -42,11 +45,11 @@ handle_config_incomplete = generate_exception_handler(
 )
 
 
-def get_parser():
+def get_parser() -> ArgumentParser:
     """Get the parser.
 
     Returns:
-        argparse.ArgumentParser: Parser.
+        Parser.
     """
     # main parser
     parser = ArgumentParser(
@@ -176,11 +179,11 @@ def get_parser():
     return parser
 
 
-def create_config(args):
+def create_config(args: Namespace) -> None:
     """Create a new config file.
 
     Args:
-        args (argparse.Namespace): Arguments from command line.
+        args: Arguments from command line.
     """
     create_logger(custom_log_format="%(message)s", custom_log_level="INFO")
     check_version("feeder", __version__, __date__, logger)
@@ -188,16 +191,16 @@ def create_config(args):
     logger.info("Please edit this file")
 
 
-def feed_songs(args):
+def feed_songs(args: Namespace) -> None:
     """Feed songs.
 
     Args:
-        args (argparse.Namespace): Arguments from command line.
+        args: Arguments from command line.
     """
     with handle_config_not_found():
-        create_logger(wrap=True)
+        create_logger()
         config = Config(CONFIG_PREFIX)
-        config.load_file(directories.user_config_path / CONFIG_FILE)
+        config.load_file(CONFIG_FILE)
         config.check_mandatory_keys(["kara_folder", "server"])
         config.set_debug(args.debug)
         set_loglevel(config)
@@ -213,16 +216,16 @@ def feed_songs(args):
     feeder.feed()
 
 
-def feed_works(args):
+def feed_works(args: Namespace) -> None:
     """Feed works.
 
     Args:
-        args (argparse.Namespace): Arguments from command line.
+        args: Arguments from command line.
     """
     with handle_config_not_found():
-        create_logger(wrap=True)
+        create_logger()
         config = Config(CONFIG_PREFIX)
-        config.load_file(directories.user_config_path / CONFIG_FILE)
+        config.load_file(CONFIG_FILE)
         config.check_mandatory_keys(["server"])
         config.set_debug(args.debug)
         set_loglevel(config)
@@ -241,16 +244,16 @@ def feed_works(args):
     feeder.feed()
 
 
-def feed_tags(args):
+def feed_tags(args: Namespace) -> None:
     """Feed tags.
 
     Args:
-        args (argparse.Namespace): Arguments from command line.
+        args: Arguments from command line.
     """
     with handle_config_not_found():
-        create_logger(wrap=True)
+        create_logger()
         config = Config(CONFIG_PREFIX)
-        config.load_file(directories.user_config_path / CONFIG_FILE)
+        config.load_file(CONFIG_FILE)
         config.check_mandatory_keys(["server"])
         config.set_debug(args.debug)
         set_loglevel(config)
@@ -264,16 +267,16 @@ def feed_tags(args):
     feeder.feed()
 
 
-def feed_work_types(args):
+def feed_work_types(args: Namespace) -> None:
     """Feed work types.
 
     Args:
-        args (argparse.Namespace): Arguments from command line.
+        args: Arguments from command line.
     """
     with handle_config_not_found():
-        create_logger(wrap=True)
+        create_logger()
         config = Config(CONFIG_PREFIX)
-        config.load_file(directories.user_config_path / CONFIG_FILE)
+        config.load_file(CONFIG_FILE)
         config.check_mandatory_keys(["server"])
         config.set_debug(args.debug)
         set_loglevel(config)
@@ -290,7 +293,7 @@ def feed_work_types(args):
     feeder.feed()
 
 
-def main():
+def main() -> None:
     """Main command."""
     parser = get_parser()
     args = parser.parse_args()
