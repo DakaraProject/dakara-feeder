@@ -1,8 +1,6 @@
 """Parse metadata from song files."""
 
-import json
-import subprocess
-import sys
+import os
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from datetime import timedelta
@@ -10,6 +8,7 @@ from pathlib import Path
 from typing import Any, Self, Type
 
 from dakara_base.exceptions import DakaraError
+from pyffmpeg import Error, probe
 from pymediainfo import MediaInfo
 
 
@@ -108,10 +107,10 @@ class NullMetadataParser(MetadataParser):
 class MediainfoMetadataParser(MetadataParser):
     """Metadata parser based on PyMediaInfo (wrapper for MediaInfo).
 
-    The class works as an interface for the MediaInfo class, provided by the
-    pymediainfo module.
+    The class works as an interface for the `MediaInfo` class, provided by the
+    `pymediainfo` module.
 
-    It does not seem to work on Windows, as the mediainfo DLL cannot be found.
+    It does not seem to work on Windows, as the `mediainfo` DLL cannot be found.
 
     It can be used with:
 
@@ -178,16 +177,7 @@ class MediainfoMetadataParser(MetadataParser):
 class FFProbeMetadataParser(MetadataParser):
     """Metadata parser based on ffprobe.
 
-    The class works as a wrapper for the `ffprobe` command. The ffprobe3 module
-    does not work, so we do our own here.
-
-    The command is invoked through `subprocess`, so it should work on Windows
-    as long as ffmpeg is installed and callable from the command line. Data are
-    passed as a JSON string.
-
-    Freely inspired from [this proposed
-    wrapper](https://stackoverflow.com/a/36743499) and the [code of
-    ffprobe3](https://github.com/DheerendraRathor/ffprobe3/blob/master/ffprobe3/ffprobe.py).
+    The class works as an interface for the `pyffmpeg` module.
 
     It can be used with:
 
@@ -204,11 +194,10 @@ class FFProbeMetadataParser(MetadataParser):
     @staticmethod
     def is_available() -> bool:
         try:
-            subprocess.run(
-                ["ffprobe", "-version"],
-                stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
-            )
+            probe(os.devnull)
+            return True
+
+        except Error:
             return True
 
         except FileNotFoundError:
@@ -232,33 +221,22 @@ class FFProbeMetadataParser(MetadataParser):
         if not cls.is_available():
             raise FFProbeNotInstalledError("FFProbe not installed")
 
-        command = [
-            "ffprobe",
-            "-loglevel",
-            "quiet",
-            "-print_format",
-            "json",
-            "-show_format",
-            "-show_streams",
-            str(filepath),
-        ]
+        try:
+            return cls(probe(str(filepath)))
 
-        process = subprocess.run(
-            command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT
-        )
+        except Error as error:
+            # pyffmpeg doesn't give any detail in its error messages
 
-        # check errors
-        if process.returncode:
             # check the file exists
             if not filepath.exists():
-                raise MediaNotFoundError("Media file '{}' not found".format(filepath))
+                raise MediaNotFoundError(
+                    "Media file '{}' not found".format(filepath)
+                ) from error
 
             # otherwise
             raise MediaParseError(
                 "Error when processing media file '{}'".format(filepath)
-            )
-
-        return cls(json.loads(process.stdout.decode(sys.stdout.encoding)))
+            ) from error
 
     def get_duration(self) -> timedelta:
         # try in generic location
