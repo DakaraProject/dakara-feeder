@@ -71,7 +71,7 @@ class FeedSongsTestCase(TestCase):
         feed_songs(Namespace(debug=False, force=False, progress=True, prune=True))
 
         # assert the call
-        mocked_create_logger.assert_called_with(wrap=True)
+        mocked_create_logger.assert_called_with()
         mocked_load_file.assert_called_with({}, ANY)
         mocked_check_mandatory_keys.assert_called_with({}, ["kara_folder", "server"])
         mocked_set_debug.assert_called_with({}, False)
@@ -113,7 +113,7 @@ class FeedWorksTestCase(TestCase):
         )
 
         # assert the call
-        mocked_create_logger.assert_called_with(wrap=True)
+        mocked_create_logger.assert_called_with()
         mocked_load_file.assert_called_with({}, ANY)
         mocked_check_mandatory_keys.assert_called_with({}, ["server"])
         mocked_set_debug.assert_called_with({}, False)
@@ -151,7 +151,7 @@ class FeedTagsTestCase(TestCase):
         feed_tags(Namespace(debug=False, file=Path("path/to/file"), progress=True))
 
         # assert the call
-        mocked_create_logger.assert_called_with(wrap=True)
+        mocked_create_logger.assert_called_with()
         mocked_load_file.assert_called_with({}, ANY)
         mocked_check_mandatory_keys.assert_called_with({}, ["server"])
         mocked_set_debug.assert_called_with({}, False)
@@ -192,7 +192,7 @@ class FeedWorkTypesTestCase(TestCase):
         )
 
         # assert the call
-        mocked_create_logger.assert_called_with(wrap=True)
+        mocked_create_logger.assert_called_with()
         mocked_load_file.assert_called_with({}, ANY)
         mocked_check_mandatory_keys.assert_called_with({}, ["server"])
         mocked_set_debug.assert_called_with({}, False)
