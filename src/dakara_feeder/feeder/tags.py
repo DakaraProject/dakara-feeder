@@ -3,12 +3,14 @@
 import logging
 from dataclasses import InitVar, dataclass, field
 from pathlib import Path
-from typing import Callable
+from typing import Any, cast
 
 from dakara_base.config import Config
 from dakara_base.exceptions import DakaraError
 from dakara_base.progress_bar import null_bar, progress_bar
 
+from dakara_feeder.server_types import SongTag
+from dakara_feeder.types import Bar
 from dakara_feeder.utils import clean_dict
 from dakara_feeder.web_client import HTTPClientDakara, TagAlreadyExistsError
 from dakara_feeder.yaml import get_yaml_file_content
@@ -20,7 +22,7 @@ logger = logging.getLogger(__name__)
 class TagsFeeder:
     """Class to feed the Dakara server database with tags."""
 
-    config: InitVar[Config | dict]
+    config: InitVar[Config | dict[str, Any]]
     """Dictionary of config."""
 
     tags_file_path: Path
@@ -32,10 +34,10 @@ class TagsFeeder:
     http_client: HTTPClientDakara = field(init=False)
     """Client for the Dakara server."""
 
-    bar: Callable = field(init=False)
+    bar: Bar = field(init=False)
     """Progress bar to use."""
 
-    def __post_init__(self, config, progress) -> None:
+    def __post_init__(self, config: Config | dict[str, Any], progress: bool) -> None:
         # create objects
         self.http_client = HTTPClientDakara(config["server"], endpoint_prefix="api")
         self.bar = progress_bar if progress else null_bar
@@ -53,7 +55,7 @@ class TagsFeeder:
             TagInvalidError: If the tag has either no name, or no color hue.
         """
         # load file and get the key
-        tags = get_yaml_file_content(self.tags_file_path, "tags")
+        tags: list[SongTag] = get_yaml_file_content(self.tags_file_path, "tags")
         logger.info("Found %i tags to create", len(tags))
 
         for index, tag in enumerate(self.bar(tags, text="Tags to create")):
@@ -65,7 +67,7 @@ class TagsFeeder:
                 raise TagInvalidError("Tag #{} must have a color hue".format(index))
 
             # create corret tag (remove unnecessary keys)
-            tag_correct = clean_dict(tag, ["name", "color_hue"])
+            tag_correct = cast(SongTag, clean_dict(tag, ["name", "color_hue"]))
 
             # try to create tag on server
             try:

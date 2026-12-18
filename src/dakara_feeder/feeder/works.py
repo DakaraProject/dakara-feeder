@@ -3,7 +3,7 @@
 import logging
 from dataclasses import InitVar, dataclass, field
 from pathlib import Path
-from typing import Callable
+from typing import Any
 
 from dakara_base.config import Config
 from dakara_base.exceptions import DakaraError
@@ -11,6 +11,8 @@ from dakara_base.progress_bar import null_bar, progress_bar
 
 from dakara_feeder.difference import generate_diff
 from dakara_feeder.json import get_json_file_content
+from dakara_feeder.server_types import Work
+from dakara_feeder.types import Bar
 from dakara_feeder.utils import divide_chunks
 from dakara_feeder.web_client import HTTPClientDakara
 
@@ -25,7 +27,7 @@ WORKS_PER_CHUNK = 100
 class WorksFeeder:
     """Class to feed the Dakara server database with works."""
 
-    config: InitVar[Config | dict]
+    config: InitVar[Config | dict[str, Any]]
     """Dictionary of config."""
 
     works_file_path: Path
@@ -40,13 +42,13 @@ class WorksFeeder:
     http_client: HTTPClientDakara = field(init=False)
     """Client for the Dakara server."""
 
-    bar: Callable = field(init=False)
+    bar: Bar = field(init=False)
     """Progress bar to use."""
 
     works_per_chunk: int = field(init=False)
     """Number of works per chunk to send to server when creating works."""
 
-    def __post_init__(self, config, progress) -> None:
+    def __post_init__(self, config: Config | dict[str, Any], progress: bool) -> None:
         # create objects
         self.http_client = HTTPClientDakara(config["server"], endpoint_prefix="api")
         self.bar = progress_bar if progress else null_bar
@@ -59,7 +61,7 @@ class WorksFeeder:
         self.http_client.authenticate()
 
     @staticmethod
-    def stringify_work(work: dict) -> str:
+    def stringify_work(work: Work) -> str:
         """Create a string version of a work.
 
         The string contains the title, the subtitle (replaced by an empty string
@@ -74,10 +76,10 @@ class WorksFeeder:
             Stringified version of the work.
         """
         return "-".join(
-            [work["title"], work.get("subtitle", ""), work["work_type"]["query_name"]]
+            [work["title"], work.get("subtitle") or "", work["work_type"]["query_name"]]
         ).lower()
 
-    def check(self, works_by_type: dict) -> None:
+    def check(self, works_by_type: dict[str, list[Work]]) -> None:
         """Check works format.
 
         Args:
@@ -134,7 +136,9 @@ class WorksFeeder:
         old_works_str = list(old_works_by_str.keys())
 
         # get list of works on file
-        works_by_type = get_json_file_content(self.works_file_path)
+        works_by_type: dict[str, list[Work]] = get_json_file_content(
+            self.works_file_path
+        )
         logger.info(
             "Found %i work types and %i works to create",
             len(works_by_type),
@@ -145,7 +149,7 @@ class WorksFeeder:
         self.check(works_by_type)
 
         # reformat works to include the work type
-        new_works = [
+        new_works: list[Work] = [
             {**w, "work_type": {"query_name": qn}}
             for qn, ws in works_by_type.items()
             for w in ws
@@ -170,9 +174,10 @@ class WorksFeeder:
                 list(divide_chunks(added_works_str, self.works_per_chunk)),
                 text="Uploading added works",
             ):
-                self.http_client.post_work(
-                    [new_works_by_str[ws] for ws in work_str_chunk]
-                )
+                new_works_chunk: list[Work] = [
+                    new_works_by_str[ws] for ws in work_str_chunk
+                ]
+                self.http_client.post_work(new_works_chunk)
 
         # works to update
         if updated_works_str:

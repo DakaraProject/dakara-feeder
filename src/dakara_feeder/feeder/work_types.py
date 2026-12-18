@@ -3,12 +3,14 @@
 import logging
 from dataclasses import InitVar, dataclass, field
 from pathlib import Path
-from typing import Callable
+from typing import Any, cast
 
 from dakara_base.config import Config
 from dakara_base.exceptions import DakaraError
 from dakara_base.progress_bar import null_bar, progress_bar
 
+from dakara_feeder.server_types import WorkType
+from dakara_feeder.types import Bar
 from dakara_feeder.utils import clean_dict
 from dakara_feeder.web_client import HTTPClientDakara, WorkTypeAlreadyExistsError
 from dakara_feeder.yaml import get_yaml_file_content
@@ -20,7 +22,7 @@ logger = logging.getLogger(__name__)
 class WorkTypesFeeder:
     """Class to feed the Dakara server database with work types."""
 
-    config: InitVar[Config | dict]
+    config: InitVar[Config | dict[str, Any]]
     """Dictionary of config."""
 
     work_types_file_path: Path
@@ -32,10 +34,10 @@ class WorkTypesFeeder:
     http_client: HTTPClientDakara = field(init=False)
     """Client for the Dakara server."""
 
-    bar: Callable = field(init=False)
+    bar: Bar = field(init=False)
     """Progress bar to use."""
 
-    def __post_init__(self, config, progress) -> None:
+    def __post_init__(self, config: Config | dict[str, Any], progress: bool) -> None:
         # create objects
         self.http_client = HTTPClientDakara(config["server"], endpoint_prefix="api")
         self.bar = progress_bar if progress else null_bar
@@ -77,8 +79,11 @@ class WorkTypesFeeder:
                 )
 
             # create corret work type (remove unnecessary keys)
-            work_type_correct = clean_dict(
-                work_type, ["query_name", "name", "name_plural", "icon_name"]
+            work_type_correct = cast(
+                WorkType,
+                clean_dict(
+                    work_type, ["query_name", "name", "name_plural", "icon_name"]
+                ),
             )
 
             # try to create work type on server
