@@ -110,10 +110,10 @@ class WorksFeeder:
                         )
                     )
 
-                if "alternavite_titles" in work:
+                if "alternative_titles" in work:
                     # check the alternative title is set with a dict
                     for index_alternative_title, alternative_title in enumerate(
-                        work["alternavite_titles"]
+                        work["alternative_titles"]
                     ):
                         if "title" not in alternative_title:
                             raise WorkInvalidError(

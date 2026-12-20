@@ -34,6 +34,10 @@
 
 - Dropped Python 3.10.
 
+### Fixed
+
+- Fixed error when feeding works with alternative titles.
+
 ## 1.10.0 - 2026-08-13
 
 ### Changed
