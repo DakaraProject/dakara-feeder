@@ -9,7 +9,7 @@ from dakara_base.config import Config
 from dakara_base.exceptions import DakaraError
 from dakara_base.progress_bar import BarType, null_bar, progress_bar
 
-from dakara_feeder.server_types import WorkType
+from dakara_feeder.server_types import WorkTypeType
 from dakara_feeder.utils import clean_dict
 from dakara_feeder.web_client import HTTPClientDakara, WorkTypeAlreadyExistsError
 from dakara_feeder.yaml import get_yaml_file_content
@@ -79,7 +79,7 @@ class WorkTypesFeeder:
 
             # create corret work type (remove unnecessary keys)
             work_type_correct = cast(
-                WorkType,
+                WorkTypeType,
                 clean_dict(
                     work_type, ["query_name", "name", "name_plural", "icon_name"]
                 ),

@@ -1,71 +1,74 @@
+"""Types coming from the server."""
+
 from pathlib import Path
 from typing import NotRequired, TypedDict
 
 
-class SongTag(TypedDict):
+class SongTagType(TypedDict):
     name: str
-    color_hue: int
-    disabled: bool
+    color_hue: NotRequired[int]
+    disabled: NotRequired[bool]
 
 
-class Artist(TypedDict):
+class ArtistType(TypedDict):
     name: str
 
 
-class AlternativeTitle(TypedDict):
+class WorkAlternativeTitleType(TypedDict):
     title: str
 
 
-class WorkType(TypedDict):
+class WorkTypeType(TypedDict):
     name: NotRequired[str]
     name_plural: NotRequired[str]
     query_name: str
     icon_name: NotRequired[str]
 
 
-class Work(TypedDict):
+class WorkType(TypedDict):
     title: str
-    subtitle: str | None
-    alternative_titles: list[AlternativeTitle]
-    work_type: WorkType
+    subtitle: NotRequired[str | None]
+    alternative_titles: list[WorkAlternativeTitleType]
+    work_type: WorkTypeType
 
 
-class WorkRetrieved(Work):
+class WorkRetrievedType(WorkType):
     id: int
 
 
-class WorkLink(TypedDict):
-    work: Work
+class SongWorkLinkType(TypedDict):
+    work: WorkType
     link_type: str
-    link_type_number: int | None
-    episodes: str | None
+    link_type_number: NotRequired[int | None]
+    episodes: NotRequired[str | None]
 
 
-class Song(TypedDict):
-    id: NotRequired[int]
+class SongType(TypedDict):
     title: str
     filename: str
     directory: str
     duration: float
-    version: str | None
-    detail: str | None
-    detail_video: str | None
-    tags: list[SongTag]
-    artists: list[Artist]
-    works: list[WorkLink]
-    lyrics: str | None
-    instrumental_file: str | None
-    instrumental_track: int | None
+    version: NotRequired[str | None]
+    detail: NotRequired[str | None]
+    detail_video: NotRequired[str | None]
+    tags: list[SongTagType]
+    artists: list[ArtistType]
+    works: list[SongWorkLinkType]
+    lyrics: NotRequired[str | None]
+    instrumental_file: NotRequired[str | None]
+    instrumental_track: NotRequired[int | None]
 
 
-class SongRetrieved(TypedDict):
+class SongRetrievedType(TypedDict):
+    id: int
+    filename: str
+    directory: str
+
+
+class SongRetrievedPathType(TypedDict):
     id: int
     path: Path
 
 
-class WorkPrune(TypedDict):
-    deleted_count: int
-
-
-class ArtistPrune(TypedDict):
+class PruneType(TypedDict):
     deleted_count: int

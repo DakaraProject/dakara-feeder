@@ -8,15 +8,15 @@ from dakara_base.http_client import HTTPClient, ResponseInvalidError
 from requests import Response
 
 from dakara_feeder.server_types import (
-    ArtistPrune,
-    Song,
-    SongRetrieved,
-    SongTag,
-    Work,
-    WorkLink,
-    WorkPrune,
-    WorkRetrieved,
+    PruneType,
+    SongRetrievedPathType,
+    SongRetrievedType,
+    SongTagType,
+    SongType,
+    SongWorkLinkType,
+    WorkRetrievedType,
     WorkType,
+    WorkTypeType,
 )
 
 logger = logging.getLogger(__name__)
@@ -26,14 +26,14 @@ logger = logging.getLogger(__name__)
 class HTTPClientDakara(HTTPClient):
     """Client to communicate with the Dakara server."""
 
-    def retrieve_songs(self) -> list[SongRetrieved]:
+    def retrieve_songs(self) -> list[SongRetrievedPathType]:
         """Retreive the songs of the library containing their path.
 
         Returns:
             List of path on the songs.
         """
         endpoint = "library/songs/retrieve/"
-        songs: list[Song] = self.get(endpoint)
+        songs: list[SongRetrievedType] = self.get(endpoint)
 
         # join the directory and the filename
         return [
@@ -41,7 +41,7 @@ class HTTPClientDakara(HTTPClient):
             for song in songs
         ]
 
-    def post_song(self, song: Song | list[Song]) -> None:
+    def post_song(self, song: SongType | list[SongType]) -> None:
         """Create one or several songs on the server.
 
         Args:
@@ -50,7 +50,7 @@ class HTTPClientDakara(HTTPClient):
         endpoint = "library/songs/"
         self.post(endpoint, json=song)
 
-    def put_song(self, song_id: int, song: Song) -> None:
+    def put_song(self, song_id: int, song: SongType) -> None:
         """Update one song on the server.
 
         Args:
@@ -76,22 +76,22 @@ class HTTPClientDakara(HTTPClient):
             Number of deleted artists.
         """
         endpoint = "library/artists/prune/"
-        result: ArtistPrune = self.delete(endpoint)
+        result: PruneType = self.delete(endpoint)
 
         return result["deleted_count"]
 
-    def retrieve_works(self) -> list[WorkRetrieved]:
+    def retrieve_works(self) -> list[WorkRetrievedType]:
         """Retreive the works of the library with minimal data.
 
         Returns:
             List of works.
         """
         endpoint = "library/works/retrieve/"
-        works: list[WorkRetrieved] = self.get(endpoint)
+        works: list[WorkRetrievedType] = self.get(endpoint)
 
         return works
 
-    def post_work(self, work: WorkLink | list[Work]) -> None:
+    def post_work(self, work: SongWorkLinkType | list[WorkType]) -> None:
         """Create one or several works on the server.
 
         Args:
@@ -100,7 +100,7 @@ class HTTPClientDakara(HTTPClient):
         endpoint = "library/works/"
         self.post(endpoint, json=work)
 
-    def put_work(self, work_id: int, work: Work) -> None:
+    def put_work(self, work_id: int, work: WorkType) -> None:
         """Update one work on the server.
 
         Args:
@@ -117,11 +117,11 @@ class HTTPClientDakara(HTTPClient):
             Number of deleted works.
         """
         endpoint = "library/works/prune/"
-        result: WorkPrune = self.delete(endpoint)
+        result: PruneType = self.delete(endpoint)
 
         return result["deleted_count"]
 
-    def post_tag(self, tag: SongTag) -> None:
+    def post_tag(self, tag: SongTagType) -> None:
         """Create a tag on the server.
 
         Args:
@@ -147,7 +147,7 @@ class HTTPClientDakara(HTTPClient):
         endpoint = "library/song-tags/"
         self.post(endpoint, tag, function_on_error=on_error)
 
-    def post_work_type(self, work_type: WorkType) -> None:
+    def post_work_type(self, work_type: WorkTypeType) -> None:
         """Create a work type on the server.
 
         Args:

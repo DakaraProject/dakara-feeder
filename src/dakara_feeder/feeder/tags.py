@@ -9,7 +9,7 @@ from dakara_base.config import Config
 from dakara_base.exceptions import DakaraError
 from dakara_base.progress_bar import BarType, null_bar, progress_bar
 
-from dakara_feeder.server_types import SongTag
+from dakara_feeder.server_types import SongTagType
 from dakara_feeder.utils import clean_dict
 from dakara_feeder.web_client import HTTPClientDakara, TagAlreadyExistsError
 from dakara_feeder.yaml import get_yaml_file_content
@@ -54,7 +54,7 @@ class TagsFeeder:
             TagInvalidError: If the tag has either no name, or no color hue.
         """
         # load file and get the key
-        tags: list[SongTag] = get_yaml_file_content(self.tags_file_path, "tags")
+        tags: list[SongTagType] = get_yaml_file_content(self.tags_file_path, "tags")
         logger.info("Found %i tags to create", len(tags))
 
         for index, tag in enumerate(self.bar(tags, text="Tags to create")):
@@ -66,7 +66,7 @@ class TagsFeeder:
                 raise TagInvalidError("Tag #{} must have a color hue".format(index))
 
             # create corret tag (remove unnecessary keys)
-            tag_correct = cast(SongTag, clean_dict(tag, ["name", "color_hue"]))
+            tag_correct = cast(SongTagType, clean_dict(tag, ["name", "color_hue"]))
 
             # try to create tag on server
             try:

@@ -11,7 +11,7 @@ from dakara_base.progress_bar import BarType, null_bar, progress_bar
 
 from dakara_feeder.difference import generate_diff
 from dakara_feeder.json import get_json_file_content
-from dakara_feeder.server_types import Work
+from dakara_feeder.server_types import WorkType
 from dakara_feeder.utils import divide_chunks
 from dakara_feeder.web_client import HTTPClientDakara
 
@@ -60,7 +60,7 @@ class WorksFeeder:
         self.http_client.authenticate()
 
     @staticmethod
-    def stringify_work(work: Work) -> str:
+    def stringify_work(work: WorkType) -> str:
         """Create a string version of a work.
 
         The string contains the title, the subtitle (replaced by an empty string
@@ -78,7 +78,7 @@ class WorksFeeder:
             [work["title"], work.get("subtitle") or "", work["work_type"]["query_name"]]
         ).lower()
 
-    def check(self, works_by_type: dict[str, list[Work]]) -> None:
+    def check(self, works_by_type: dict[str, list[WorkType]]) -> None:
         """Check works format.
 
         Args:
@@ -135,7 +135,7 @@ class WorksFeeder:
         old_works_str = list(old_works_by_str.keys())
 
         # get list of works on file
-        works_by_type: dict[str, list[Work]] = get_json_file_content(
+        works_by_type: dict[str, list[WorkType]] = get_json_file_content(
             self.works_file_path
         )
         logger.info(
@@ -148,7 +148,7 @@ class WorksFeeder:
         self.check(works_by_type)
 
         # reformat works to include the work type
-        new_works: list[Work] = [
+        new_works: list[WorkType] = [
             {**w, "work_type": {"query_name": qn}}
             for qn, ws in works_by_type.items()
             for w in ws
@@ -173,7 +173,7 @@ class WorksFeeder:
                 list(divide_chunks(added_works_str, self.works_per_chunk)),
                 text="Uploading added works",
             ):
-                new_works_chunk: list[Work] = [
+                new_works_chunk: list[WorkType] = [
                     new_works_by_str[ws] for ws in work_str_chunk
                 ]
                 self.http_client.post_work(new_works_chunk)
