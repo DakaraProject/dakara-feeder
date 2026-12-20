@@ -44,7 +44,7 @@ class WorksFeederTestCase(TestCase):
                 {
                     "title": "Work 1",
                     "subtitle": "subtitle",
-                    "alternavite_titles": [{"title": "Work 01"}, {"title": "Work 001"}],
+                    "alternative_titles": [{"title": "Work 01"}, {"title": "Work 001"}],
                 },
                 {
                     "title": "Work 2",
@@ -71,7 +71,7 @@ class WorksFeederTestCase(TestCase):
                 },
                 "Work 1": {
                     "subtitle": "subtitle",
-                    "alternavite_titles": [{"title": "Work 01"}, {"title": "Work 001"}],
+                    "alternative_titles": [{"title": "Work 01"}, {"title": "Work 001"}],
                 },
                 "Work 2": {
                     "subtitle": "",
@@ -102,7 +102,7 @@ class WorksFeederTestCase(TestCase):
                 {
                     "title": "Work 1",
                     "subtitle": "subtitle",
-                    "alternavite_titles": [{"title": "Work 01"}, {"title": "Work 001"}],
+                    "alternative_titles": [{"title": "Work 01"}, {"title": "Work 001"}],
                 },
                 {
                     "subtitle": "",
@@ -133,7 +133,7 @@ class WorksFeederTestCase(TestCase):
                 {
                     "title": "Work 1",
                     "subtitle": "subtitle",
-                    "alternavite_titles": ["Work 01", "Work 001"],
+                    "alternative_titles": ["Work 01", "Work 001"],
                 },
                 {
                     "title": "Work 2",
@@ -179,7 +179,7 @@ class WorksFeederTestCase(TestCase):
                 {
                     "title": "Work 1",
                     "subtitle": "subtitle",
-                    "alternavite_titles": [{"title": "Work 01"}, {"title": "Work 001"}],
+                    "alternative_titles": [{"title": "Work 01"}, {"title": "Work 001"}],
                 },
                 {
                     "title": "Work 2",
@@ -223,7 +223,7 @@ class WorksFeederTestCase(TestCase):
                     {
                         "title": "Work 1",
                         "subtitle": "subtitle",
-                        "alternavite_titles": [
+                        "alternative_titles": [
                             {"title": "Work 01"},
                             {"title": "Work 001"},
                         ],
@@ -282,7 +282,7 @@ class WorksFeederTestCase(TestCase):
                 {
                     "title": "Work 1",
                     "subtitle": "subtitle",
-                    "alternavite_titles": [{"title": "Work 01"}, {"title": "Work 001"}],
+                    "alternative_titles": [{"title": "Work 01"}, {"title": "Work 001"}],
                 },
                 {
                     "title": "Work 2",
@@ -330,7 +330,7 @@ class WorksFeederTestCase(TestCase):
                 {
                     "title": "work 1",
                     "subtitle": "subtitle",
-                    "alternavite_titles": [{"title": "Work 01"}, {"title": "Work 001"}],
+                    "alternative_titles": [{"title": "Work 01"}, {"title": "Work 001"}],
                 },
                 {
                     "title": "work 2",
@@ -374,7 +374,7 @@ class WorksFeederTestCase(TestCase):
                     {
                         "title": "work 1",
                         "subtitle": "subtitle",
-                        "alternavite_titles": [
+                        "alternative_titles": [
                             {"title": "Work 01"},
                             {"title": "Work 001"},
                         ],

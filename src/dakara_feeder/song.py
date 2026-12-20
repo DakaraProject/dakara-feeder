@@ -7,6 +7,12 @@ from typing import Type
 
 from dakara_feeder.directory import SongPaths
 from dakara_feeder.metadata import MediaParseError, MetadataParser, NullMetadataParser
+from dakara_feeder.server_types import (
+    ArtistType,
+    SongTagType,
+    SongType,
+    SongWorkLinkType,
+)
 from dakara_feeder.subtitle.parsing import Pysubs2SubtitleParser, SubtitleParseError
 
 logger = logging.getLogger(__name__)
@@ -107,7 +113,7 @@ class BaseSong:
         be used to cache data in the instance.
         """
 
-    def post_process(self, representation: dict) -> None:
+    def post_process(self, representation: SongType) -> None:
         """Process final actions.
 
         This method should be overriden. By default, it does not do anything.
@@ -168,7 +174,7 @@ class BaseSong:
 
         return None
 
-    def get_artists(self) -> list[dict[str, str]]:
+    def get_artists(self) -> list[ArtistType]:
         """Get the list of artists.
 
         This method should be overriden. By default it returns an empty list.
@@ -183,9 +189,7 @@ class BaseSong:
 
     def get_works(
         self,
-    ) -> list[
-        dict[str, str | int | dict[str, str | dict[str, str] | list[dict[str, str]]]]
-    ]:
+    ) -> list[SongWorkLinkType]:
         """Get the list of work links.
 
         This method should be overriden. By default it returns an empty list.
@@ -235,7 +239,7 @@ class BaseSong:
         """
         return []
 
-    def get_tags(self) -> list[dict[str, str | int | bool]]:
+    def get_tags(self) -> list[SongTagType]:
         """Get the list of tags.
 
         This method should be overriden. By default it returns an empty list.
@@ -310,7 +314,7 @@ class BaseSong:
             logger.error("Lyrics not parsed: {}".format(error))
             return ""
 
-    def get_representation(self) -> dict:
+    def get_representation(self) -> SongType:
         """Get the simple representation of the song.
 
         Returns:
@@ -318,7 +322,7 @@ class BaseSong:
         """
         self.parse_metadata()
         self.pre_process()
-        representation = {
+        representation: SongType = {
             "title": self.get_title(),
             "filename": str(self.paths.video.name),
             "directory": get_clean_directory(self.paths.video.parent),

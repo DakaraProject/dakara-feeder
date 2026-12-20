@@ -44,7 +44,17 @@ pytest tests/integration
 Both Pytest style and standard Unittest style tests can be used.
 Coverage is checked automatically with [Pytest-cov](https://pypi.org/project/pytest-cov/).
 
-### Imports
+### Static
+
+#### Typing
+
+The project uses Python annotations for typing ([PEP 481](https://peps.python.org/pep-0484/)), which are checkd with [mypy](https://mypy-lang.org/) with the command:
+
+```sh
+mypy --strict src
+```
+
+#### Imports
 
 Imports are sorted by [isort](https://pycqa.github.io/isort/) with the command:
 
@@ -54,7 +64,7 @@ isort .
 
 You need to call isort before committing changes.
 
-### Code style
+#### Code style
 
 The code follows the [PEP8](https://www.python.org/dev/peps/pep-0008/) style guide (88 characters per line).
 Quality of code is checked with [Ruff](https://pypi.org/project/ruff/):

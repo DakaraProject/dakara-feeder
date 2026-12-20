@@ -3,11 +3,11 @@
 import logging
 from dataclasses import InitVar, dataclass, field
 from pathlib import Path
-from typing import Callable, Type
+from typing import Any, Type
 
 from dakara_base.config import Config
 from dakara_base.exceptions import DakaraError
-from dakara_base.progress_bar import null_bar, progress_bar
+from dakara_base.progress_bar import BarType, null_bar, progress_bar
 
 from dakara_feeder.customization import get_custom_song
 from dakara_feeder.difference import generate_diff, match_similar
@@ -28,7 +28,7 @@ logger = logging.getLogger(__name__)
 class SongsFeeder:
     """Class to feed the Dakara server database with songs."""
 
-    config: InitVar[Config | dict]
+    config: InitVar[Config | dict[str, Any]]
     """Dictionary of config."""
 
     force_update: bool = False
@@ -51,10 +51,10 @@ class SongsFeeder:
     songs_per_chunk: int = field(init=False)
     """Number of songs per chunk to send to server when creating songs."""
 
-    bar: Callable = field(init=False)
+    bar: BarType = field(init=False)
     """Progress bar to use."""
 
-    song_class_module_name: str = field(init=False)
+    song_class_module_name: str | None = field(init=False)
     """Module name of the custom song class to use."""
 
     song_class: Type[BaseSong] = field(init=False, default=BaseSong)
@@ -65,7 +65,9 @@ class SongsFeeder:
     metadata_parser_class: Type[MetadataParser] = field(init=False)
     """Class of the metadata parser to use."""
 
-    def __post_init__(self, config, progress=True) -> None:
+    def __post_init__(
+        self, config: Config | dict[str, Any], progress: bool = True
+    ) -> None:
         # create objects
         self.http_client = HTTPClientDakara(config["server"], endpoint_prefix="api")
         self.kara_folder_path = Path(config["kara_folder"])
