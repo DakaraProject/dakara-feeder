@@ -7,7 +7,7 @@ from typing import Any, Type
 
 from dakara_base.config import Config
 from dakara_base.exceptions import DakaraError
-from dakara_base.progress_bar import null_bar, progress_bar
+from dakara_base.progress_bar import BarType, null_bar, progress_bar
 
 from dakara_feeder.customization import get_custom_song
 from dakara_feeder.difference import generate_diff, match_similar
@@ -15,7 +15,6 @@ from dakara_feeder.directory import list_directory
 from dakara_feeder.metadata import MetadataParser, get_parser_class
 from dakara_feeder.similarity import calculate_file_path_similarity
 from dakara_feeder.song import BaseSong
-from dakara_feeder.types import Bar
 from dakara_feeder.utils import divide_chunks
 from dakara_feeder.web_client import HTTPClientDakara
 
@@ -52,7 +51,7 @@ class SongsFeeder:
     songs_per_chunk: int = field(init=False)
     """Number of songs per chunk to send to server when creating songs."""
 
-    bar: Bar = field(init=False)
+    bar: BarType = field(init=False)
     """Progress bar to use."""
 
     song_class_module_name: str | None = field(init=False)

@@ -7,12 +7,11 @@ from typing import Any
 
 from dakara_base.config import Config
 from dakara_base.exceptions import DakaraError
-from dakara_base.progress_bar import null_bar, progress_bar
+from dakara_base.progress_bar import BarType, null_bar, progress_bar
 
 from dakara_feeder.difference import generate_diff
 from dakara_feeder.json import get_json_file_content
 from dakara_feeder.server_types import Work
-from dakara_feeder.types import Bar
 from dakara_feeder.utils import divide_chunks
 from dakara_feeder.web_client import HTTPClientDakara
 
@@ -42,7 +41,7 @@ class WorksFeeder:
     http_client: HTTPClientDakara = field(init=False)
     """Client for the Dakara server."""
 
-    bar: Bar = field(init=False)
+    bar: BarType = field(init=False)
     """Progress bar to use."""
 
     works_per_chunk: int = field(init=False)

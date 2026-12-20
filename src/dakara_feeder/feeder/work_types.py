@@ -7,10 +7,9 @@ from typing import Any, cast
 
 from dakara_base.config import Config
 from dakara_base.exceptions import DakaraError
-from dakara_base.progress_bar import null_bar, progress_bar
+from dakara_base.progress_bar import BarType, null_bar, progress_bar
 
 from dakara_feeder.server_types import WorkType
-from dakara_feeder.types import Bar
 from dakara_feeder.utils import clean_dict
 from dakara_feeder.web_client import HTTPClientDakara, WorkTypeAlreadyExistsError
 from dakara_feeder.yaml import get_yaml_file_content
@@ -34,7 +33,7 @@ class WorkTypesFeeder:
     http_client: HTTPClientDakara = field(init=False)
     """Client for the Dakara server."""
 
-    bar: Bar = field(init=False)
+    bar: BarType = field(init=False)
     """Progress bar to use."""
 
     def __post_init__(self, config: Config | dict[str, Any], progress: bool) -> None:
